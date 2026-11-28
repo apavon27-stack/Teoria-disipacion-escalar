@@ -698,7 +698,7 @@
             tiempo_s = longitud / c;
             tiempo_y = tiempo_s / (365.25 * 24 * 3600);
             masa_kg = 2.176434e-8 * Math.pow(alpha_std, n_M);
-            temp = 1.416808e32 * Math.pow(alpha_std, n_t * 0.52044);
+            temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
             rho_M = rho_planck * Math.pow(alpha_std, n_M);
             let volumen_esfera = (4 / 3) * Math.PI * Math.pow(longitud, 3);
             dens_materia_j = (rho_M / volumen_esfera) * Math.pow(c, 2);
@@ -711,7 +711,9 @@
             else if (n_t >= 28.48 && n_t <= 28.53) { 
                 particula = "ERA ACTUAL: ESTABILIZACIÓN DEL ELECTRÓN DE ALEX PAVON"; 
                 particleDisplay.style.backgroundColor = "#10b981";
-                longitud = 1.3154e26; tiempo_s = 4.3877e17; tiempo_y = 1.39e10; temp = 2.8250;
+                longitud = 1.3154e26; tiempo_s = 4.3877e17; tiempo_y = 1.39e10; temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
+;
+
                 dens_materia_j = 1.7034e4; dens_vacio_j = 5.4924e78; hubble_texto = "7.0325e+1";
                 masa_kg = 7.6290e-39; 
             }
@@ -1142,7 +1144,7 @@
         const rho_b_j = energy_crit_j * Omega_b_z;
 
         const lambda_const = (3 * Math.pow(H0_si, 2) * Omega_L0) / Math.pow(c, 2);
-        const T_cmb = 2.8250 * (1 + redshift_z);
+        const T_cmb = (0.65263 * 1.416784e32 * Math.pow(alpha_std, (28.505035 + 1) / 2)) * (1 + redshift_z);
         const decel_q = Omega_r_z + 0.5 * (Omega_DM_z + Omega_b_z) - Omega_L_z;
 
         const m_planck_std = 2.176434e-8;
