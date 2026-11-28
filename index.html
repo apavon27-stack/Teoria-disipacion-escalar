@@ -74,8 +74,8 @@
     <div id="tab-cosmos" class="tab-content active">
         <div class="control-panel">
             <label style="color:#38bdf8; font-weight:bold;">Exponente Maestro del Tiempo (n_t):</label>
-            <input type="number" id="n_numeric" step="0.000001" value="28.505035"><br><br>
-            <input type="range" id="n_slider" min="0" max="40" step="0.000001" value="28.505035">
+            <input type="number" id="n_numeric" step="0.000001" value="28.50983"><br><br>
+            <input type="range" id="n_slider" min="0" max="40" step="0.000001" value="28.509830">
         </div>
 
         <div id="particle_display" class="particle-banner">EVALUANDO...</div>
@@ -259,7 +259,7 @@
                 <button class="preset-btn" onclick="seleccionarParticula('proton')">Protón (938.3 MeV)</button>
                 <button class="preset-btn" onclick="seleccionarParticula('muon')">Leptón Muón (105.7 MeV)</button>
                 <button class="preset-btn" onclick="seleccionarParticula('electron')">Electrón (0.511 MeV)</button>
-                <button class="preset-btn sync-btn" onclick="seleccionarParticula('cosmos_hoy')">Era Actual (n=28.505035)</button>
+                <button class="preset-btn sync-btn" onclick="seleccionarParticula('cosmos_hoy')">Era Actual (n=28.509830)</button>
             </div>
 
             <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
@@ -305,8 +305,8 @@
                     <span class="data-value quantum-val" id="p3_ratio_info">-</span>
                 </div>
                 <div class="data-item"><span class="data-label">Gravedad G (Pavón vs CODATA):</span><span class="data-value highlight" id="p3_g_comp">6.67437e-11 vs 6.67430e-11</span></div>
-                <div class="data-item"><span class="data-label">Edad Universo (Pavón vs ΛCDM):</span><span class="data-value highlight">13.90 vs 13.80 Ga</span></div>
-                <div class="data-item"><span class="data-label">Hubble H₀ (Pavón vs Planck):</span><span class="data-value quantum-val">70.33 vs 67.4 km/s/Mpc</span></div>
+                <div class="data-item"><span class="data-label">Edad Universo (Pavón vs ΛCDM):</span><span class="data-value highlight">14.11 vs 13.80 Ga</span></div>
+                <div class="data-item"><span class="data-label">Hubble H₀ (Pavón vs Planck):</span><span class="data-value quantum-val">69.18 vs 67.4 km/s/Mpc</span></div>
             </div>
 
             <!-- Columna 3: Intensidad Relativa de las 4 Fuerzas -->
@@ -334,21 +334,21 @@
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(27.0815)">Recombinación CMB (z ≈ 1100)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.0176)">Primeras Galaxias (z ≈ 10)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.35)">Transición Acelerada (z ≈ 0.67)</button>
-                <button class="preset-btn sync-btn" onclick="seleccionarEpocaCosmica(28.505035)">Era Actual (z = 0 | n_t = 28.505035)</button>
+                <button class="preset-btn sync-btn" onclick="seleccionarEpocaCosmica(28.509830)">Era Actual (z = 0 | n_t = 28.509830)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(29.2)">Futuro Dominado por Λ (z → -0.9)</button>
             </div>
 
             <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
                 <div>
                     <label style="color:#38bdf8; font-weight:bold;">Exponente Cósmico (n_t):</label>
-                    <input type="number" id="p4_nt_input" step="0.0001" value="28.505035" style="width:150px;">
+                    <input type="number" id="p4_nt_input" step="0.0001" value="28.509830" style="width:150px;">
                 </div>
                 <div>
                     <label style="color:#a5b4fc; font-weight:bold;">Desplazamiento al Rojo (z):</label>
                     <input type="text" id="p4_z_display" readonly value="0.000" style="background:#0f172a; border:1px solid #2e3d56; color:#fbbf24; padding:6px; border-radius:4px; width:120px; font-size:1.05em; text-align:center;">
                 </div>
             </div>
-            <input type="range" id="p4_nt_slider" min="0" max="40" step="0.0001" value="28.505035">
+            <input type="range" id="p4_nt_slider" min="0" max="40" step="0.0001" value="28.509830">
         </div>
 
         <div id="p4_banner" class="particle-banner" style="background: #10b981;">ÉPOCA OBSERVACIONAL: EXPANSIÓN ACELERADA ACTUAL (DOMINIO DE ENERGÍA OSCURA)</div>
@@ -376,7 +376,7 @@
                     <span class="data-label" style="color:#fff;">Parámetro Hubble H(z) Pavón:</span>
                     <span class="data-value highlight" id="p4_hubble_z" style="font-size:1.08em;">- km/s/Mpc</span>
                 </div>
-                <div class="data-item"><span class="data-label">Tensión H₀ (Planck vs Pavón vs SH0ES):</span><span class="data-value quantum-val">67.4 | 70.33 | 73.0</span></div>
+                <div class="data-item"><span class="data-label">Tensión H₀ (Planck vs Pavón vs SH0ES):</span><span class="data-value quantum-val">67.4 | 69.23 | 73.0</span></div>
                 <div class="data-item"><span class="data-label">Factor de Escala Cósmico (a):</span><span class="data-value" id="p4_scale_a">-</span></div>
                 <div class="data-item"><span class="data-label">Temperatura Fondo CMB T(z):</span><span class="data-value" id="p4_cmb_temp">- K</span></div>
                 <div class="data-item"><span class="data-label">Parámetro Desaceleración (q):</span><span class="data-value" id="p4_decel_q">-</span></div>
@@ -399,7 +399,7 @@
                 <div class="labels-wrapper">
                     <div class="label-text" style="width:55px;">Energía<br>Oscura (Ω_Λ)</div>
                     <div class="label-text" style="width:55px;">Materia<br>Oscura (Ω_DM)</div>
-                    <div class="label-text" style="width:55px;">Materia<br>Barión. (Ω_b)</div>
+                    <div class="label-text" style="width:55px;">Materia<br>B28arión. (Ω_b)</div>
                     <div class="label-text" style="width:55px;">Radiación<br>(Ω_r)</div>
                 </div>
              </div>
@@ -698,7 +698,7 @@
             tiempo_s = longitud / c;
             tiempo_y = tiempo_s / (365.25 * 24 * 3600);
             masa_kg = 2.176434e-8 * Math.pow(alpha_std, n_M);
-            temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
+            temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (28.509830 + 1) / 2);
             rho_M = rho_planck * Math.pow(alpha_std, n_M);
             let volumen_esfera = (4 / 3) * Math.PI * Math.pow(longitud, 3);
             dens_materia_j = (rho_M / volumen_esfera) * Math.pow(c, 2);
@@ -711,10 +711,10 @@
             else if (n_t >= 28.48 && n_t <= 28.53) { 
                 particula = "ERA ACTUAL: ESTABILIZACIÓN DEL ELECTRÓN DE ALEX PAVON"; 
                 particleDisplay.style.backgroundColor = "#10b981";
-                longitud = 1.3154e26; tiempo_s = 4.3877e17; tiempo_y = 1.39e10; temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
+                longitud = 1.3347e26; tiempo_s = 4.4521e17; tiempo_y = 1.411e10; temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
 ;
 
-                dens_materia_j = 1.7034e4; dens_vacio_j = 5.4924e78; hubble_texto = "7.0325e+1";
+                dens_materia_j = 1.7034e4; dens_vacio_j = 5.4924e78; hubble_texto = "6.9229e+1";
                 masa_kg = 7.6290e-39; 
             }
 
@@ -756,7 +756,7 @@
 
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
-        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (n_t >= 28.48 && n_t <= 28.53 ? "13.90 Mil millones de años" : tiempo_y.toExponential(4) + " años");
+        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (n_t >= 28.48 && n_t <= 28.53 ? "14.12 Mil millones de años" : tiempo_y.toExponential(4) + " años");
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
         document.getElementById('val_dens_materia').innerText = dens_materia_j.toExponential(4) + " J/m³";
@@ -944,7 +944,7 @@
         proton:     { nombre: "Protón (p⁺)", nt: 17.8790, stdMev: 938.272, desc: "Barión estable (Confinamiento QCD)" },
         muon:       { nombre: "Leptón Muón (μ⁻)", nt: 18.7657, stdMev: 105.658, desc: "Segunda generación leptónica" },
         electron:   { nombre: "Electrón Estándar (e⁻)", nt: 20.9228, stdMev: 0.51099895, desc: "Partícula cargada estable más ligera" },
-        cosmos_hoy: { nombre: "Era Actual / Electrón Pavón", nt: 28.505035, stdMev: 0.51099895, desc: "Escala Cosmológica Presente (13.90 Ga)" }
+        cosmos_hoy: { nombre: "Era Actual / Electrón Pavón", nt: 28.509830, stdMev: 0.51099895, desc: "Escala Cosmológica Presente (13.90 Ga)" }
     };
 
     let particulaActivaKey = 'electron';
@@ -1104,7 +1104,7 @@
         let nt = parseFloat(ntRaw);
                 if (isNaN(nt) || nt < 0) nt = 0;
 
-        const nt_actual = 28.505035;
+        const nt_actual = 28.50983;
         p4NtInput.value = nt.toFixed(6);
         p4NtSlider.value = Math.max(0, Math.min(40, nt)).toFixed(4);
 
@@ -1115,7 +1115,7 @@
             ? redshift_z.toFixed(3)
             : redshift_z.toExponential(2);
 
-        const H0_pavon = 70.325;
+        const H0_pavon = 69.175;
         const Mpc_en_m = 3.085677581491367e22;
         const H0_si = (H0_pavon * 1000) / Mpc_en_m;
 
@@ -1144,7 +1144,7 @@
         const rho_b_j = energy_crit_j * Omega_b_z;
 
         const lambda_const = (3 * Math.pow(H0_si, 2) * Omega_L0) / Math.pow(c, 2);
-        const T_cmb = (0.65263 * 1.416784e32 * Math.pow(alpha_std, (28.505035 + 1) / 2)) * (1 + redshift_z);
+        const T_cmb = (0.65263 * 1.416784e32 * Math.pow(alpha_std, (28.509830 + 1) / 2)) * (1 + redshift_z);
         const decel_q = Omega_r_z + 0.5 * (Omega_DM_z + Omega_b_z) - Omega_L_z;
 
         const m_planck_std = 2.176434e-8;
@@ -1173,7 +1173,7 @@
     const Ms = 1.859210e-9;
     const G_p = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
 
-    // Calcular H(nt) en km/s/Mpc calibrado a 70.325 en nt = 28.505035
+    // Calcular H(nt) en km/s/Mpc calibrado a 69.307 en nt = 28.509830
     const H_actual = 70.325;
     const H_si = (H_actual * 1000) / 3.08567758e22; // s^-1
     const rho_crit = (3 * H_si * H_si) / (8 * Math.PI * G_p);
@@ -1262,10 +1262,11 @@
     });
 
     // Inicialización de las 4 pestañas
-    calcularSimulacion(28.505035);
+    calcularSimulacion(28.509830);
     calcularAgujeroNegro(M_stoney, true);
     seleccionarParticula('electron');
-    calcularPestana4(28.505035);
+    calcularPestana4(28.509830
+);
 // Estado de escala para Pestaña 5 (true = Masas Solares, false = Masas de Stoney)
 let gwModoSolar = true;
 
@@ -1763,8 +1764,8 @@ function calcularCurvaturaEinstein() {
   const elKappa = document.getElementById('curvKappaVal');
   if (elKappa) elKappa.textContent = `κ_Pavón = ${kappa_pavon.toExponential(4)} s²/(kg·m)`;
 
-  // 1. Importar n_t desde Pestaña 1 (o usar época actual 28.505035)
-  let nt = 28.505035;
+  // 1. Importar n_t desde Pestaña 1 (o usar época actual 28.509830)
+  let nt = 28.509830;
   const sliderNt = document.getElementById('nt_slider') || document.querySelector('input[type="range"]');
   if (sliderNt && !isNaN(parseFloat(sliderNt.value))) {
     nt = parseFloat(sliderNt.value);
@@ -1959,7 +1960,8 @@ function exportarReporteCompletoPavon() {
 
   // Capturar valores activos de las pestañas
   const sliderNt = document.getElementById('nt_slider') || document.querySelector('input[type="range"]');
-  const nt = sliderNt ? parseFloat(sliderNt.value) : 28.505035;
+  const nt = sliderNt ? parseFloat(sliderNt.value) : 28.509830
+;
 
   const inputBH = document.getElementById('bh_mass_input');
   const masaBH = inputBH ? parseFloat(inputBH.value) : 1e9;
@@ -2019,7 +2021,7 @@ function exportarReporteCompletoPavon() {
     '   - Ecuación Maestra: m·c² = (k_B · T) / 137.036035 = T · S₀',
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
-    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 70.325 km/s/Mpc en n_t = 28.505035.',
+    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 70.325 km/s/Mpc en n_t = 28.509830',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
