@@ -536,7 +536,7 @@
       <h4 style="margin: 0 0 8px 0; color: #f85149;">⚠️ Relatividad Clásica de Einstein (Continuo Liso)</h4>
       <ul style="margin: 0; padding-left: 18px; font-size: 0.85em; color: #c9d1d9; line-height: 1.5;">
         <li><strong>Interior (r → 0):</strong> K(r) = 48G²M² / (c⁴r⁶) → <span style="color:#f85149; font-weight:bold;">∞ (Singularidad)</span></li>
-        <li><strong>Evaporación Final (M → 0):</strong> T_H → ∞ y K(R_s) → <span style="color:#f85149; font-weight:bold;">∞</span></li>
+        <li><strong>Evaporación Final (M → 0):</strong> T_H →  ∞ y K(R_s) → <span style="color:#f85149; font-weight:bold;">∞</span></li>
         <li><strong>Estructura Geométrica:</strong> Espacio-tiempo divisible al infinito sin escala mínima.</li>
       </ul>
     </div>
@@ -1174,7 +1174,7 @@
     const G_p = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
 
     // Calcular H(nt) en km/s/Mpc calibrado a 70.325 en nt = 28.505035
-    const H_actual = 70.325 * Math.pow(10, 2 * (28.505035 - nt));
+    const H_actual = 70.325;
     const H_si = (H_actual * 1000) / 3.08567758e22; // s^-1
     const rho_crit = (3 * H_si * H_si) / (8 * Math.PI * G_p);
     const omegaDM = typeof om_dm !== 'undefined' ? om_dm : 0.2645;
