@@ -1174,7 +1174,7 @@
     const G_p = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
 
     // Calcular H(nt) en km/s/Mpc calibrado a 69.307 en nt = 28.509830
-    const H_actual = 70.325;
+    const H_actual = 69.175;
     const H_si = (H_actual * 1000) / 3.08567758e22; // s^-1
     const rho_crit = (3 * H_si * H_si) / (8 * Math.PI * G_p);
     const omegaDM = typeof om_dm !== 'undefined' ? om_dm : 0.2645;
@@ -2021,7 +2021,7 @@ function exportarReporteCompletoPavon() {
     '   - Ecuación Maestra: m·c² = (k_B · T) / 137.036035 = T · S₀',
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
-    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 70.325 km/s/Mpc en n_t = 28.509830',
+    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 69.175 km/s/Mpc en n_t = 28.509830',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
