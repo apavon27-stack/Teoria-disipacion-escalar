@@ -376,7 +376,7 @@
                     <span class="data-label" style="color:#fff;">Parámetro Hubble H(z) Pavón:</span>
                     <span class="data-value highlight" id="p4_hubble_z" style="font-size:1.08em;">- km/s/Mpc</span>
                 </div>
-                <div class="data-item"><span class="data-label">Tensión H₀ (Planck vs Pavón vs SH0ES):</span><span class="data-value quantum-val">67.4 | 69.23 | 73.0</span></div>
+                <div class="data-item"><span class="data-label">Tensión H₀ (Planck vs Pavón vs SH0ES):</span><span class="data-value quantum-val">67.4 | 68.69 | 73.0</span></div>
                 <div class="data-item"><span class="data-label">Factor de Escala Cósmico (a):</span><span class="data-value" id="p4_scale_a">-</span></div>
                 <div class="data-item"><span class="data-label">Temperatura Fondo CMB T(z):</span><span class="data-value" id="p4_cmb_temp">- K</span></div>
                 <div class="data-item"><span class="data-label">Parámetro Desaceleración (q):</span><span class="data-value" id="p4_decel_q">-</span></div>
@@ -710,12 +710,6 @@
             else if (n_t >= 24.0 && n_t <= 24.2) { particula = "SOPA PRIMORDIAL DE LEPTONES (Fijación del Muón)"; }
             else if (n_t >= 28.48 && n_t <= 28.53) { 
                 particula = "ERA ACTUAL: ESTABILIZACIÓN DEL ELECTRÓN DE ALEX PAVON"; 
-                particleDisplay.style.backgroundColor = "#10b981";
-                longitud = 1.3347e26; tiempo_s = 4.4521e17; tiempo_y = 1.411e10; temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
-;
-
-                dens_materia_j = 1.7034e4; dens_vacio_j = 5.4924e78; hubble_texto = "6.9229e+1";
-                masa_kg = 7.6290e-39; 
             }
 
             chartTitle.innerText = "Densidades del Macrocosmos log10(J/m³)";
@@ -756,7 +750,7 @@
 
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
-        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (n_t >= 28.48 && n_t <= 28.53 ? "14.12 Mil millones de años" : tiempo_y.toExponential(4) + " años");
+        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y / 1e9).toFixed(2) + " Mil millones de años";
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
         document.getElementById('val_dens_materia').innerText = dens_materia_j.toExponential(4) + " J/m³";
@@ -1115,7 +1109,7 @@
             ? redshift_z.toFixed(3)
             : redshift_z.toExponential(2);
 
-        const H0_pavon = 69.175;
+        const H0_pavon = 68.686;
         const Mpc_en_m = 3.085677581491367e22;
         const H0_si = (H0_pavon * 1000) / Mpc_en_m;
 
@@ -1167,14 +1161,14 @@
   const panelCosmo = document.getElementById('panelContrasteCosmo');
   if (panelCosmo) {
     const t_p = 5.391247e-44;
-    const alphaInv = 137.036035;
+    const alphaInv = 137.035999;
     const h = 6.62607015e-34;
     const c = 299792458;
     const Ms = 1.859210e-9;
     const G_p = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
 
     // Calcular H(nt) en km/s/Mpc calibrado a 69.307 en nt = 28.509830
-    const H_actual = 69.175;
+    const H_actual = 3.085677581e19 / (t_p * Math.pow(137.035999, 28.509830));
     const H_si = (H_actual * 1000) / 3.08567758e22; // s^-1
     const rho_crit = (3 * H_si * H_si) / (8 * Math.PI * G_p);
     const omegaDM = typeof om_dm !== 'undefined' ? om_dm : 0.2645;
@@ -2021,7 +2015,7 @@ function exportarReporteCompletoPavon() {
     '   - Ecuación Maestra: m·c² = (k_B · T) / 137.036035 = T · S₀',
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
-    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 69.175 km/s/Mpc en n_t = 28.509830',
+    '   [Predicción 2 - Tensión de Hubble]: Expansión global intrínseca H₀ = 68.686 km/s/Mpc en n_t = 28.509830',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
