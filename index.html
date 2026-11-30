@@ -698,7 +698,7 @@
             tiempo_s = longitud / c;
             tiempo_y = tiempo_s / (365.25 * 24 * 3600);
             masa_kg = 2.176434e-8 * Math.pow(alpha_std, n_M);
-            temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (28.509830 + 1) / 2);
+            temp = 0.65263 * 1.416784e32 * Math.pow(alpha_std, (n_t + 1) / 2);
             rho_M = rho_planck * Math.pow(alpha_std, n_M);
             let volumen_esfera = (4 / 3) * Math.PI * Math.pow(longitud, 3);
             dens_materia_j = (rho_M / volumen_esfera) * Math.pow(c, 2);
@@ -750,7 +750,7 @@
 
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
-        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y / 1e9).toFixed(2) + " Mil millones de años";
+        document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y >= 1e8 ? (tiempo_y / 1e9).toFixed(2) + " Mil millones de años" : tiempo_y.toExponential(4) + " años");
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
         document.getElementById('val_dens_materia').innerText = dens_materia_j.toExponential(4) + " J/m³";
