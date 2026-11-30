@@ -306,7 +306,7 @@
                 </div>
                 <div class="data-item"><span class="data-label">Gravedad G (Pavón vs CODATA):</span><span class="data-value highlight" id="p3_g_comp">6.67437e-11 vs 6.67430e-11</span></div>
                 <div class="data-item"><span class="data-label">Edad Universo (Pavón vs ΛCDM):</span><span class="data-value highlight">14.11 vs 13.80 Ga</span></div>
-                <div class="data-item"><span class="data-label">Hubble H₀ (Pavón vs Planck):</span><span class="data-value quantum-val">69.18 vs 67.4 km/s/Mpc</span></div>
+                <div class="data-item"><span class="data-label">Hubble H₀ (Pavón vs Planck):</span><span class="data-value quantum-val">68.69 vs 67.4 km/s/Mpc</span></div>
             </div>
 
             <!-- Columna 3: Intensidad Relativa de las 4 Fuerzas -->
@@ -1109,7 +1109,7 @@
             ? redshift_z.toFixed(3)
             : redshift_z.toExponential(2);
 
-        const H0_pavon = 68.686;
+        const H0_pavon = 3.085677581491367e19 / (5.391247e-44 * Math.pow(137.035999, nt_actual));
         const Mpc_en_m = 3.085677581491367e22;
         const H0_si = (H0_pavon * 1000) / Mpc_en_m;
 
@@ -1766,7 +1766,7 @@ function calcularCurvaturaEinstein() {
   }
 
   // Edad t(n_t) y parámetro de Hubble H(n_t) = 1 / t
-  const edadSeg = t_planck * Math.pow(10, 2 * nt);
+  const edadSeg = t_planck * Math.pow(137.035999, nt);
   const H_nt = edadSeg > 0 ? (1 / edadSeg) : (1 / t_planck);
   const G00 = (3 * H_nt * H_nt) / (c * c); // Componente temporal Tensor Einstein (m⁻²)
   const rho_c = (3 * H_nt * H_nt) / (8 * Math.PI * G_pavon); // Densidad crítica (kg/m³)
