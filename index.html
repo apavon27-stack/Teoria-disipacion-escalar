@@ -335,7 +335,7 @@
             <div class="presets-row">
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(27.0815)">Recombinación CMB (z ≈ 1100)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.0176)">Primeras Galaxias (z ≈ 10)</button>
-                <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.35)">Transición Acelerada (z ≈ 0.67)</button>
+                <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.411455)">Transición Acelerada (z ≈ 0.622)</button>
                 <button class="preset-btn sync-btn" onclick="seleccionarEpocaCosmica(28.509830)">Era Actual (z = 0 | n_t = 28.509830)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(29.2)">Futuro Dominado por Λ (z → -0.9)</button>
             </div>
@@ -1139,10 +1139,10 @@
 
         // Fracciones actuales incluyendo Radiación cósmica (fotones + neutrinos)
         const Omega_L0 = Math.log(28.509830) / Math.log(137.035999); // 0.681001 (Fijado por teoría)
-        const Omega_b0 = 0.0493;
-        const Omega_r0 = 5.25e-5;
-        const Omega_DM0 = 1 - Omega_L0 - Omega_b0 - Omega_r0; // 0.269646 (Deducido por planitud)
-        const Omega_M0 = Omega_DM0 + Omega_b0; // 0.318946
+        const Omega_b0 = 0.04706;  // BBN pura (Omega_b h^2 = 0.02220)
+        const Omega_r0 = 8.851e-5; // Fotones + N_eff = 3.044 neutrinos
+        const Omega_DM0 = 1 - Omega_L0 - Omega_b0 - Omega_r0; // 0.271851 (Deducido por planitud)
+        const Omega_M0 = Omega_DM0 + Omega_b0; // 0.318911
 
 
         // Ecuación de Friedmann completa (Radiación + Materia + Energía Oscura)
@@ -1174,10 +1174,10 @@
             p4Banner.innerText = "ERA DE RADIACIÓN PRIMORDIAL (z > 3400): DOMINIO RELATIVISTA DE FOTONES";
             p4Banner.style.backgroundColor = "#ea580c";
         } else if (decel_q > 0.1) {
-            p4Banner.innerText = "ERA DE MATERIA (3400 > z > 0.67): DESACELERACIÓN Y FORMACIÓN DE ESTRUCTURAS";
+            p4Banner.innerText = "ERA DE MATERIA (3400 > z > 0.622): DESACELERACIÓN Y FORMACIÓN DE ESTRUCTURAS";
             p4Banner.style.backgroundColor = "#2563eb";
         } else if (decel_q <= 0.1 && decel_q >= -0.1) {
-            p4Banner.innerText = "PUNTO DE INFLEXIÓN CÓSMICA (z ≈ 0.67): INICIO DE LA ACELERACIÓN";
+            p4Banner.innerText = "PUNTO DE INFLEXIÓN CÓSMICA (z ≈ 0.622): INICIO DE LA ACELERACIÓN";
             p4Banner.style.backgroundColor = "#7c3aed";
         } else {
             p4Banner.innerText = "ÉPOCA OBSERVACIONAL: EXPANSIÓN ACELERADA (DOMINIO DE ENERGÍA OSCURA)";
@@ -1249,7 +1249,7 @@
 	let int_p4 = 0, st_p4 = 250, da_p4 = scale_a / st_p4;
 	for (let i = 0.5; i < st_p4; i++) {
     let am = i * da_p4;
-    let Ea = Math.sqrt(5.25e-5 / Math.pow(am, 4) + 0.3189475 / Math.pow(am, 3) + 0.6810);
+    let Ea = Math.sqrt(8.851e-5 / Math.pow(am, 4) + 0.3189475 / Math.pow(am, 3) + 0.6810);
     int_p4 += da_p4 / (am * Ea);
 }
 const t_flrw_Ga = (int_p4 / H0_p4_si) / sec_to_Ga;
@@ -1810,7 +1810,7 @@ function calcularCurvaturaEinstein() {
     const H0_si = 1 / t0_actual; // 68.685 km/s/Mpc en z = 0
     const edadSeg = t_planck * Math.pow(137.035999, nt);
     const inv_a = edadSeg > 0 ? (t0_actual / edadSeg) : (t0_actual / t_planck); // (1 + z)
-    const H_nt = H0_si * Math.sqrt(5.25e-5 * Math.pow(inv_a, 4) + 0.3189475 * Math.pow(inv_a, 3) + 0.6810);
+    const H_nt = H0_si * Math.sqrt(8.851e-5 * Math.pow(inv_a, 4) + 0.3189115 * Math.pow(inv_a, 3) + 0.6810);
 
   const G00 = (3 * H_nt * H_nt) / (c * c); // Componente temporal Tensor Einstein (m⁻²)
   const rho_c = (3 * H_nt * H_nt) / (8 * Math.PI * G_pavon); // Densidad crítica (kg/m³)
