@@ -85,7 +85,9 @@
                 <h2>Métricas Cosmológicas</h2>
                 <div class="data-item"><span class="data-label">Longitud Universo:</span><span class="data-value" id="val_longitud">- m</span></div>
                 <div class="data-item"><span class="data-label">Tiempo (Segundos):</span><span class="data-value" id="val_tiempo_s">- s</span></div>
-                <div class="data-item"><span class="data-label">Tiempo (Años):</span><span class="data-value" id="val_tiempo_y">- años</span></div>
+                <div class="data-item"><span class="data-label">Escala Horizonte t_P(α⁻¹)^n:</span><span class="data-value" id="val_tiempo_y">- años</span></div>
+                <div class="data-item"><span class="data-label">Tiempo de Hubble 1/H(z):</span><span class="data-value" id="val_tiempo_hubble">- años</span></div>
+                <div class="data-item"><span class="data-label">Edad Propia Comóvil (FLRW):</span><span class="data-value" id="val_tiempo_flrw">- años</span></div>
                 <div class="data-item"><span class="data-label">Temperatura Cosmos:</span><span class="data-value" id="val_temp">- K</span></div>
                 <div class="data-item"><span class="data-label">Presencia Energía Oscura:</span><span class="data-value" id="val_energia_oscura">- J/m³</span></div>
                 <div class="data-item"><span class="data-label">Densidad (Materia):</span><span class="data-value highlight" id="val_dens_materia">- J/m³</span></div>
@@ -345,7 +347,7 @@
                 </div>
                 <div>
                     <label style="color:#a5b4fc; font-weight:bold;">Desplazamiento al Rojo (z):</label>
-                    <input type="text" id="p4_z_display" readonly value="0.000" style="background:#0f172a; border:1px solid #2e3d56; color:#fbbf24; padding:6px; border-radius:4px; width:120px; font-size:1.05em; text-align:center;">
+                    <input type="text" id="p4_z_display" onchange="setP4Z(this.value)" onkeydown="if(event.key==='Enter') setP4Z(this.value)" value="0.000" style="background:#0f172a; border:1px solid #2e3d56; color:#fbbf24; padding:6px; border-radius:4px; width:120px; font-size:1.05em; text-align:center;">
                 </div>
             </div>
             <input type="range" id="p4_nt_slider" min="0" max="40" step="0.0001" value="28.509830">
@@ -385,6 +387,9 @@
                     <span class="data-value" style="color:#c084fc;">-1.000 (De Sitter)</span>
                 </div>
                 <div class="data-item"><span class="data-label">Masa Cuántica Escalar en n_t:</span><span class="data-value gold-val" id="p4_dark_mass">- eV</span></div>
+                <div class="data-item"><span class="data-label">Edad Propia Comóvil t_FLRW(z):</span><span class="data-value" id="p4_t_flrw">- Ga</span></div>
+                <div class="data-item"><span class="data-label">Tiempo de Hubble 1/H(z):</span><span class="data-value" id="p4_t_hubble">- Ga</span></div>
+                <div class="data-item"><span class="data-label">Escala Horizonte t_P(α⁻¹)^n:</span><span class="data-value" id="p4_t_escala">- Ga</span></div>
             </div>
 
             <!-- Columna 3: Presupuesto Energético del Universo (%) -->             
@@ -751,6 +756,25 @@
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
         document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y >= 1e8 ? (tiempo_y / 1e9).toFixed(2) + " Mil millones de años" : tiempo_y.toExponential(4) + " años");
+        let t_flrw_y = (tiempo_y / 14.236) * 13.540 * Math.pow(Math.min(1, tiempo_y / 4.4923e17 / 3.1688e-8), 0.14);
+        if (n_t >= 27.0) {
+    let a_rel = Math.pow(137.035999, n_t - 28.509830);
+    let integral_flrw = 0, steps = 200, da = a_rel / steps;
+    for (let i = 0.5; i < steps; i++) {
+        let a_mid = i * da;
+        let E_a = Math.sqrt(5.25e-5 / Math.pow(a_mid, 4) + 0.3189475 / Math.pow(a_mid, 3) + 0.6810);
+        integral_flrw += da / (a_mid * E_a);
+    }
+    t_flrw_y = (tiempo_y / Math.pow(137.035999, n_t - 28.509830)) * integral_flrw;
+} else {
+    t_flrw_y = 0.5 * tiempo_y;
+}
+        let a_p1 = Math.pow(137.035999, n_t - 28.509830);
+	let t_hubble_p1_y = (tiempo_y / a_p1) / Math.sqrt(5.25e-5 / Math.pow(a_p1, 4) + 0.3189475 / Math.pow(a_p1, 3) + 0.6810);
+	document.getElementById('val_tiempo_hubble').innerText = n_t === 0 ? "0.0000 años" : (t_hubble_p1_y >= 1e8 ? (t_hubble_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_hubble_p1_y.toExponential(4) + " años");
+
+	document.getElementById('val_tiempo_flrw').innerText = n_t === 0 ? "0.0000 años" : (t_flrw_y >= 1e8 ? (t_flrw_y / 1e9).toFixed(2) + " Mil millones de años" : t_flrw_y.toExponential(4) + " años");
+
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
         document.getElementById('val_dens_materia').innerText = dens_materia_j.toExponential(4) + " J/m³";
@@ -1114,11 +1138,12 @@
         const H0_si = (H0_pavon * 1000) / Mpc_en_m;
 
         // Fracciones actuales incluyendo Radiación cósmica (fotones + neutrinos)
-        const Omega_L0 = 0.6849;
-        const Omega_DM0 = 0.2650;
-        const Omega_b0 = 0.0500;
-        const Omega_r0 = 0.0001; // ~9.2e-5
-        const Omega_M0 = Omega_DM0 + Omega_b0;
+        const Omega_L0 = Math.log(28.509830) / Math.log(137.035999); // 0.681001 (Fijado por teoría)
+        const Omega_b0 = 0.0493;
+        const Omega_r0 = 5.25e-5;
+        const Omega_DM0 = 1 - Omega_L0 - Omega_b0 - Omega_r0; // 0.269646 (Deducido por planitud)
+        const Omega_M0 = Omega_DM0 + Omega_b0; // 0.318946
+
 
         // Ecuación de Friedmann completa (Radiación + Materia + Energía Oscura)
         const E_z_sq = Omega_L0 + Omega_M0 * Math.pow(1 + redshift_z, 3) + Omega_r0 * Math.pow(1 + redshift_z, 4);
@@ -1217,6 +1242,21 @@
             : T_cmb.toExponential(4) + " K";
         document.getElementById('p4_decel_q').innerText = decel_q.toFixed(4) + (decel_q < 0 ? " (Acelerado)" : " (Frenado)");
         document.getElementById('p4_dark_mass').innerText = masa_ev.toExponential(4) + " eV";
+	const H0_p4_si = 1 / (5.391247e-44 * Math.pow(137.035999, 28.509830));
+	const sec_to_Ga = 3.15576e16;
+	const t_escala_Ga = (scale_a / H0_p4_si) / sec_to_Ga;
+	const t_hubble_Ga = (1 / (H_z_kms / 3.085677581491367e19)) / sec_to_Ga;
+	let int_p4 = 0, st_p4 = 250, da_p4 = scale_a / st_p4;
+	for (let i = 0.5; i < st_p4; i++) {
+    let am = i * da_p4;
+    let Ea = Math.sqrt(5.25e-5 / Math.pow(am, 4) + 0.3189475 / Math.pow(am, 3) + 0.6810);
+    int_p4 += da_p4 / (am * Ea);
+}
+const t_flrw_Ga = (int_p4 / H0_p4_si) / sec_to_Ga;
+document.getElementById('p4_t_flrw').innerText = t_flrw_Ga >= 0.01 ? t_flrw_Ga.toFixed(2) + " Ga" : t_flrw_Ga.toExponential(3) + " Ga";
+document.getElementById('p4_t_hubble').innerText = t_hubble_Ga >= 0.01 ? t_hubble_Ga.toFixed(2) + " Ga" : t_hubble_Ga.toExponential(3) + " Ga";
+document.getElementById('p4_t_escala').innerText = t_escala_Ga >= 0.01 ? t_escala_Ga.toFixed(2) + " Ga" : t_escala_Ga.toExponential(3) + " Ga";
+
 
         // Renderizado Columna 3 (Barras de Composición 100%)
         const pctL = (Omega_L_z * 100);
@@ -1770,7 +1810,7 @@ function calcularCurvaturaEinstein() {
     const H0_si = 1 / t0_actual; // 68.685 km/s/Mpc en z = 0
     const edadSeg = t_planck * Math.pow(137.035999, nt);
     const inv_a = edadSeg > 0 ? (t0_actual / edadSeg) : (t0_actual / t_planck); // (1 + z)
-    const H_nt = H0_si * Math.sqrt(5.25e-5 * Math.pow(inv_a, 4) + 0.315 * Math.pow(inv_a, 3) + 0.6849475);
+    const H_nt = H0_si * Math.sqrt(5.25e-5 * Math.pow(inv_a, 4) + 0.3189475 * Math.pow(inv_a, 3) + 0.6810);
 
   const G00 = (3 * H_nt * H_nt) / (c * c); // Componente temporal Tensor Einstein (m⁻²)
   const rho_c = (3 * H_nt * H_nt) / (8 * Math.PI * G_pavon); // Densidad crítica (kg/m³)
@@ -2140,6 +2180,17 @@ function cargarObjetoCurvatura(tipo) {
 }
 
 window.addEventListener('load', function() { recalcularCorrespondencia(false); });
+function setP4Z(zStr) {
+    const zVal = parseFloat(zStr);
+    if (!isNaN(zVal) && zVal > -0.999999) {
+        const nt_calc = 28.509830 - Math.log(1 + zVal) / Math.log(137.035999);
+        document.getElementById('p4_nt_slider').value = nt_calc;
+        const ntInp = document.getElementById('p4_nt_input');
+        if (ntInp) ntInp.value = nt_calc.toFixed(6);
+        if (typeof updateP4 === 'function') updateP4(nt_calc);
+        else document.getElementById('p4_nt_slider').dispatchEvent(new Event('input'));
+    }
+}
 </script>
 <footer style="margin-top: 30px; padding: 15px; border-top: 1px solid #30363d; text-align: center; font-size: 0.85em; color: #8b949e; background: #0d1117;">
   <div style="color: #c9d1d9; font-weight: bold;">Simulador Numérico P27 — Teoría de Disipación Escalar | Autor: Alex Pavón (2026)</div>
@@ -2147,6 +2198,7 @@ window.addEventListener('load', function() { recalcularCorrespondencia(false); }
     Plataformas de Verificación Abierta: simulador-de-disipacion-escalar.vercel.app | apavon27-stack.github.io/Teoria-disipacion-escalar
   </div>
 </footer>
+
 <script data-goatcounter="https://pavon-simulador.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
