@@ -404,7 +404,7 @@
                 <div class="labels-wrapper">
                     <div class="label-text" style="width:55px;">Energía<br>Oscura (Ω_Λ)</div>
                     <div class="label-text" style="width:55px;">Materia<br>Oscura (Ω_DM)</div>
-                    <div class="label-text" style="width:55px;">Materia<br>B28arión. (Ω_b)</div>
+                    <div class="label-text" style="width:55px;">Materia<br>Barión. (Ω_b)</div>
                     <div class="label-text" style="width:55px;">Radiación<br>(Ω_r)</div>
                 </div>
              </div>
@@ -588,6 +588,29 @@
  </div>
 
 <script>
+    // CONJUNTO ÚNICO CERRADO DE PARÁMETROS COSMOLÓGICOS (TDE) Y FUNCIÓN ÚNICA H(z)
+    const COSMO_TDE = {
+        alphaInv: 137.035999,
+        tP: 5.391247e-44,
+        MPC_TO_KM: 3.085677581491367e19,
+        nt0: 28.509830,
+        Omega_L0: Math.log(28.509830) / Math.log(137.035999), // 0.681001
+        Omega_b0: 0.04706,   // BBN pura (Omega_b h^2 = 0.02220)
+        Omega_r0: 8.851e-5,  // Fotones + N_eff = 3.044 neutrinos
+        get Omega_DM0() { return 1 - this.Omega_L0 - this.Omega_b0 - this.Omega_r0; },
+        get Omega_M0()  { return this.Omega_DM0 + this.Omega_b0; },
+        get H0_kms()    { return this.MPC_TO_KM / (this.tP * Math.pow(this.alphaInv, this.nt0)); }
+    };
+    function H_pavon(z) {
+        const opz = 1 + z;
+        const Ez = Math.sqrt(
+            COSMO_TDE.Omega_r0 * Math.pow(opz, 4) +
+            COSMO_TDE.Omega_M0 * Math.pow(opz, 3) +
+            COSMO_TDE.Omega_L0
+        );
+        return COSMO_TDE.H0_kms * Ez;
+    }
+
     // ==========================================
     // CONSTANTES FUNDAMENTALES DEL MARCO PAVÓN
     // ==========================================
@@ -756,24 +779,22 @@
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
         document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y >= 1e8 ? (tiempo_y / 1e9).toFixed(2) + " Mil millones de años" : tiempo_y.toExponential(4) + " años");
-        let t_flrw_y = (tiempo_y / 14.236) * 13.540 * Math.pow(Math.min(1, tiempo_y / 4.4923e17 / 3.1688e-8), 0.14);
-        if (n_t >= 27.0) {
-    let a_rel = Math.pow(137.035999, n_t - 28.509830);
-    let integral_flrw = 0, steps = 200, da = a_rel / steps;
-    for (let i = 0.5; i < steps; i++) {
-        let a_mid = i * da;
-        let E_a = Math.sqrt(5.25e-5 / Math.pow(a_mid, 4) + 0.3189475 / Math.pow(a_mid, 3) + 0.6810);
-        integral_flrw += da / (a_mid * E_a);
-    }
-    t_flrw_y = (tiempo_y / Math.pow(137.035999, n_t - 28.509830)) * integral_flrw;
-} else {
-    t_flrw_y = 0.5 * tiempo_y;
-}
+                const Or_p1 = 8.851e-5, Om_p1 = 0.3189115, OL_p1 = 0.681000;
         let a_p1 = Math.pow(137.035999, n_t - 28.509830);
-	let t_hubble_p1_y = (tiempo_y / a_p1) / Math.sqrt(5.25e-5 / Math.pow(a_p1, 4) + 0.3189475 / Math.pow(a_p1, 3) + 0.6810);
-	document.getElementById('val_tiempo_hubble').innerText = n_t === 0 ? "0.0000 años" : (t_hubble_p1_y >= 1e8 ? (t_hubble_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_hubble_p1_y.toExponential(4) + " años");
-
-	document.getElementById('val_tiempo_flrw').innerText = n_t === 0 ? "0.0000 años" : (t_flrw_y >= 1e8 ? (t_flrw_y / 1e9).toFixed(2) + " Mil millones de años" : t_flrw_y.toExponential(4) + " años");
+        let E_p1 = Math.sqrt(Or_p1 / Math.pow(a_p1, 4) + Om_p1 / Math.pow(a_p1, 3) + OL_p1);
+        let t_hubble_p1_y = (tiempo_y / a_p1) / E_p1;
+        let t_flrw_p1_y = 0.5 * t_hubble_p1_y;
+        if (n_t >= 25.0) {
+            let integral_flrw = 0, steps = 400, da = a_p1 / steps;
+            for (let i = 0.5; i < steps; i++) {
+                let a_mid = i * da;
+                let E_a = Math.sqrt(Or_p1 / Math.pow(a_mid, 4) + Om_p1 / Math.pow(a_mid, 3) + OL_p1);
+                integral_flrw += da / (a_mid * E_a);
+            }
+            t_flrw_p1_y = (tiempo_y / a_p1) * integral_flrw;
+        }
+        document.getElementById('val_tiempo_hubble').innerText = n_t === 0 ? "0.0000 años" : (t_hubble_p1_y >= 1e8 ? (t_hubble_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_hubble_p1_y.toExponential(4) + " años");
+        document.getElementById('val_tiempo_flrw').innerText = n_t === 0 ? "0.0000 años" : (t_flrw_p1_y >= 1e8 ? (t_flrw_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_flrw_p1_y.toExponential(4) + " años");
 
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
@@ -1246,13 +1267,17 @@
 	const sec_to_Ga = 3.15576e16;
 	const t_escala_Ga = (scale_a / H0_p4_si) / sec_to_Ga;
 	const t_hubble_Ga = (1 / (H_z_kms / 3.085677581491367e19)) / sec_to_Ga;
-	let int_p4 = 0, st_p4 = 250, da_p4 = scale_a / st_p4;
-	for (let i = 0.5; i < st_p4; i++) {
-    let am = i * da_p4;
-    let Ea = Math.sqrt(8.851e-5 / Math.pow(am, 4) + 0.3189475 / Math.pow(am, 3) + 0.6810);
-    int_p4 += da_p4 / (am * Ea);
-}
-const t_flrw_Ga = (int_p4 / H0_p4_si) / sec_to_Ga;
+	        let t_flrw_Ga = 0.5 * t_hubble_Ga;
+        if (scale_a >= 1e-5) {
+            let int_p4 = 0, st_p4 = 400, da_p4 = scale_a / st_p4;
+            for (let i = 0.5; i < st_p4; i++) {
+                let am = i * da_p4;
+                let Ea = Math.sqrt(Omega_r0 / Math.pow(am, 4) + Omega_M0 / Math.pow(am, 3) + Omega_L0);
+                int_p4 += da_p4 / (am * Ea);
+            }
+            t_flrw_Ga = (int_p4 / H0_p4_si) / sec_to_Ga;
+        }
+
 document.getElementById('p4_t_flrw').innerText = t_flrw_Ga >= 0.01 ? t_flrw_Ga.toFixed(2) + " Ga" : t_flrw_Ga.toExponential(3) + " Ga";
 document.getElementById('p4_t_hubble').innerText = t_hubble_Ga >= 0.01 ? t_hubble_Ga.toFixed(2) + " Ga" : t_hubble_Ga.toExponential(3) + " Ga";
 document.getElementById('p4_t_escala').innerText = t_escala_Ga >= 0.01 ? t_escala_Ga.toFixed(2) + " Ga" : t_escala_Ga.toExponential(3) + " Ga";
@@ -2059,7 +2084,7 @@ function exportarReporteCompletoPavon() {
     '   - Ecuación Maestra: m·c² = (k_B · T) / 137.036035 = T · S₀',
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
-    '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + (3.085677581491367e19 / (5.391247e-44 * Math.pow(137.035999, nt))).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + '.',
+    '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + ' (Conjunto único: Ω_Λ=' + COSMO_TDE.Omega_L0.toFixed(4) + ', Ω_m=' + COSMO_TDE.Omega_M0.toFixed(5) + ').',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
