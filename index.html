@@ -602,7 +602,7 @@
         get H0_kms()    { return this.MPC_TO_KM / (this.tP * Math.pow(this.alphaInv, this.nt0)); }
     };
     function H_pavon(z) {
-        const opz = 1 + z;
+	const opz = 1 + z;
         const Ez = Math.sqrt(
             COSMO_TDE.Omega_r0 * Math.pow(opz, 4) +
             COSMO_TDE.Omega_M0 * Math.pow(opz, 3) +
@@ -610,6 +610,21 @@
         );
         return COSMO_TDE.H0_kms * Ez;
     }
+    function edad_FLRW_Ga(z) {
+     const a_lim = 1 / (1 + z);
+     const sec_to_Ga = 3.15576e16;
+     const H0_si = COSMO_TDE.H0_kms / COSMO_TDE.MPC_TO_KM;
+     if (a_lim < 1e-5) {
+         return (0.5 / (H_pavon(z) / COSMO_TDE.MPC_TO_KM)) / sec_to_Ga;
+     }
+     let int_a = 0, steps = 500, da = a_lim / steps;
+     for (let i = 0.5; i < steps; i++) {
+         let am = i * da;
+         let Ea = Math.sqrt(COSMO_TDE.Omega_r0 / Math.pow(am, 4) + COSMO_TDE.Omega_M0 / Math.pow(am, 3) + COSMO_TDE.Omega_L0);
+         int_a += da / (am * Ea);
+     }
+     return (int_a / H0_si) / sec_to_Ga;
+ }
 
     // ==========================================
     // CONSTANTES FUNDAMENTALES DEL MARCO PAVÓN
@@ -779,28 +794,18 @@
         document.getElementById('val_longitud').innerText = longitud.toExponential(4) + " m";
         document.getElementById('val_tiempo_s').innerText = n_t === 0 ? "0.0000 s" : tiempo_s.toExponential(4) + " s";
         document.getElementById('val_tiempo_y').innerText = n_t === 0 ? "0.0000 años" : (tiempo_y >= 1e8 ? (tiempo_y / 1e9).toFixed(2) + " Mil millones de años" : tiempo_y.toExponential(4) + " años");
-                const Or_p1 = 8.851e-5, Om_p1 = 0.3189115, OL_p1 = 0.681000;
-        let a_p1 = Math.pow(137.035999, n_t - 28.509830);
-        let E_p1 = Math.sqrt(Or_p1 / Math.pow(a_p1, 4) + Om_p1 / Math.pow(a_p1, 3) + OL_p1);
-        let t_hubble_p1_y = (tiempo_y / a_p1) / E_p1;
-        let t_flrw_p1_y = 0.5 * t_hubble_p1_y;
-        if (n_t >= 25.0) {
-            let integral_flrw = 0, steps = 400, da = a_p1 / steps;
-            for (let i = 0.5; i < steps; i++) {
-                let a_mid = i * da;
-                let E_a = Math.sqrt(Or_p1 / Math.pow(a_mid, 4) + Om_p1 / Math.pow(a_mid, 3) + OL_p1);
-                integral_flrw += da / (a_mid * E_a);
-            }
-            t_flrw_p1_y = (tiempo_y / a_p1) * integral_flrw;
-        }
-        document.getElementById('val_tiempo_hubble').innerText = n_t === 0 ? "0.0000 años" : (t_hubble_p1_y >= 1e8 ? (t_hubble_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_hubble_p1_y.toExponential(4) + " años");
-        document.getElementById('val_tiempo_flrw').innerText = n_t === 0 ? "0.0000 años" : (t_flrw_p1_y >= 1e8 ? (t_flrw_p1_y / 1e9).toFixed(2) + " Mil millones de años" : t_flrw_p1_y.toExponential(4) + " años");
+        let z_p1 = Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - n_t) - 1;
+     let H_p1_val = H_pavon(z_p1);
+     let t_hubble_p1_Ga = (1 / (H_p1_val / COSMO_TDE.MPC_TO_KM)) / 3.15576e16;
+     let t_flrw_p1_Ga = edad_FLRW_Ga(z_p1);
+     document.getElementById('val_tiempo_hubble').innerText = n_t === 0 ? "0.0000 años" : (t_hubble_p1_Ga >= 0.1 ? t_hubble_p1_Ga.toFixed(2) + " Mil millones de años" : (t_hubble_p1_Ga * 1e9).toExponential(4) + " años");
+     document.getElementById('val_tiempo_flrw').innerText = n_t === 0 ? "0.0000 años" : (t_flrw_p1_Ga >= 0.1 ? t_flrw_p1_Ga.toFixed(2) + " Mil millones de años" : (t_flrw_p1_Ga * 1e9).toExponential(4) + " años");
 
         document.getElementById('val_temp').innerText = temp.toExponential(4) + " K";
         document.getElementById('val_energia_oscura').innerText = (6.1e-10).toExponential(4) + " J/m³";
         document.getElementById('val_dens_materia').innerText = dens_materia_j.toExponential(4) + " J/m³";
         document.getElementById('val_dens_vacio').innerText = dens_vacio_j.toExponential(4) + " J/m³";
-        document.getElementById('val_hubble').innerText = hubble_texto + (n_t === 0 ? "" : " km/s/Mpc");
+        document.getElementById('val_hubble').innerText = n_t === 0 ? "" : (H_p1_val < 1000 ? H_p1_val.toFixed(3) + " km/s/Mpc" : H_p1_val.toExponential(4) + " km/s/Mpc");
         particleDisplay.innerText = "SISTEMA DE DETECCIÓN: " + particula;
     }
 
@@ -1263,20 +1268,11 @@
             : T_cmb.toExponential(4) + " K";
         document.getElementById('p4_decel_q').innerText = decel_q.toFixed(4) + (decel_q < 0 ? " (Acelerado)" : " (Frenado)");
         document.getElementById('p4_dark_mass').innerText = masa_ev.toExponential(4) + " eV";
-	const H0_p4_si = 1 / (5.391247e-44 * Math.pow(137.035999, 28.509830));
+	const H0_p4_si = COSMO_TDE.H0_kms / COSMO_TDE.MPC_TO_KM;
 	const sec_to_Ga = 3.15576e16;
 	const t_escala_Ga = (scale_a / H0_p4_si) / sec_to_Ga;
 	const t_hubble_Ga = (1 / (H_z_kms / 3.085677581491367e19)) / sec_to_Ga;
-	        let t_flrw_Ga = 0.5 * t_hubble_Ga;
-        if (scale_a >= 1e-5) {
-            let int_p4 = 0, st_p4 = 400, da_p4 = scale_a / st_p4;
-            for (let i = 0.5; i < st_p4; i++) {
-                let am = i * da_p4;
-                let Ea = Math.sqrt(Omega_r0 / Math.pow(am, 4) + Omega_M0 / Math.pow(am, 3) + Omega_L0);
-                int_p4 += da_p4 / (am * Ea);
-            }
-            t_flrw_Ga = (int_p4 / H0_p4_si) / sec_to_Ga;
-        }
+	         let t_flrw_Ga = edad_FLRW_Ga((1 / scale_a) - 1);
 
 document.getElementById('p4_t_flrw').innerText = t_flrw_Ga >= 0.01 ? t_flrw_Ga.toFixed(2) + " Ga" : t_flrw_Ga.toExponential(3) + " Ga";
 document.getElementById('p4_t_hubble').innerText = t_hubble_Ga >= 0.01 ? t_hubble_Ga.toFixed(2) + " Ga" : t_hubble_Ga.toExponential(3) + " Ga";
