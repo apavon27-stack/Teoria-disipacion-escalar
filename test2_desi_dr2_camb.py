@@ -1,3 +1,5 @@
+# Autor: [Tu Nombre Completo] (apavon27-stack)
+# Teoría de Disipación Escalar (TDE) - Copyright (c) 2026 - Licencia MIT
 import urllib.request
 import os
 import numpy as np
