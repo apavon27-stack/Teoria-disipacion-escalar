@@ -746,8 +746,7 @@
             let volumen_esfera = (4 / 3) * Math.PI * Math.pow(longitud, 3);
             dens_materia_j = (rho_M / volumen_esfera) * Math.pow(c, 2);
             dens_vacio_j = rho_planck * Math.pow(c, 2) * Math.pow(alpha_std, n_t * 0.5734);
-            hubble_texto = ((c / longitud) * 3.085677581e19).toExponential(4);
-
+            hubble_texto = H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - n_t) - 1).toExponential(4);
             if (n_t >= 5 && n_t < 12) { particula = "PLASMA DE QUARKS-GLUONES (Quarks Up & Down)"; }
             else if (n_t >= 12 && n_t < 15) { particula = "CONFINAMIENTO DE HADRONES (Protones y Neutrones)"; }
             else if (n_t >= 24.0 && n_t <= 24.2) { particula = "SOPA PRIMORDIAL DE LEPTONES (Fijación del Muón)"; }
@@ -1827,13 +1826,8 @@ function calcularCurvaturaEinstein() {
   }
 
   // Edad causal t(n_t) y Tasa Dinámica de Friedmann H(z)
-    const t0_actual = t_planck * Math.pow(137.035999, 28.509830);
-    const H0_si = 1 / t0_actual; // 68.685 km/s/Mpc en z = 0
-    const edadSeg = t_planck * Math.pow(137.035999, nt);
-    const inv_a = edadSeg > 0 ? (t0_actual / edadSeg) : (t0_actual / t_planck); // (1 + z)
-    const H_nt = H0_si * Math.sqrt(8.851e-5 * Math.pow(inv_a, 4) + 0.3189115 * Math.pow(inv_a, 3) + 0.6810);
-
-  const G00 = (3 * H_nt * H_nt) / (c * c); // Componente temporal Tensor Einstein (m⁻²)
+    const z_curv = Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1;const H_nt = H_pavon(z_curv) / COSMO_TDE.MPC_TO_KM; // Enlazado a H_pavon(z) (Ω_Λ = 0.68091, Ω_m = 0.31900)
+ const G00 = (3 * H_nt * H_nt) / (c * c); // Componente temporal Tensor Einstein (m⁻²)
   const rho_c = (3 * H_nt * H_nt) / (8 * Math.PI * G_pavon); // Densidad crítica (kg/m³)
   const radioCurvatura = G00 > 0 ? (1 / Math.sqrt(G00)) : lP;
   const celdasPorCurvatura = 1 / (G00 * A_min);
@@ -2080,7 +2074,7 @@ function exportarReporteCompletoPavon() {
     '   - Ecuación Maestra: m·c² = (k_B · T) / 137.036035 = T · S₀',
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
-    '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + ' (Conjunto único: Ω_Λ=' + COSMO_TDE.Omega_L0.toFixed(4) + ', Ω_m=' + COSMO_TDE.Omega_M0.toFixed(5) + ', Ω_b=' + COSMO_TDE.Omega_b0.toFixed(5) + ', Ω_r=' + COSMO_TDE.Omega_r0.toExponential(3) + ').',
+    '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + ' (Conjunto único: Ω_Λ=' + COSMO_TDE.Omega_L0.toFixed(5) + ', Ω_m=' + COSMO_TDE.Omega_M0.toFixed(5) + ', Ω_b=' + COSMO_TDE.Omega_b0.toFixed(5) + ', Ω_r=' + COSMO_TDE.Omega_r0.toExponential(3) + ').',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
