@@ -34,13 +34,13 @@ pars.set_cosmology(
     H0=H0,
     ombh2=ombh2,
     omch2=omch2,
-    omnuh2=0.0,
+    mnu=0.0,
     omk=0.0,
     TCMB=T_cmb,
     nnu=Neff,
     num_massive_neutrinos=0
 )
-pars.Recomb.recombination_model = 'Recfast'
+pars.Recomb.recombination_model = 'RECFAST'
 results = camb.get_background(pars)
 r_d = results.get_derived_params()['rdrag']      # 145.16 Mpc
 
@@ -65,7 +65,8 @@ v_TDE.extend([DH_lya / r_d, DM_lya / r_d])
 v_TDE = np.array(v_TDE)
 
 # 4. Descarga automática (si no existen localmente) y carga activa de datos DESI DR2
-base_url = "https://githubusercontent.com"
+base_url = "https://raw.githubusercontent.com/CobayaSampler/bao_data/master/desi_bao_dr2/"
+
 mean_file = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
 cov_file = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
 
