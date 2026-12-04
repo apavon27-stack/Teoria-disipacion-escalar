@@ -335,7 +335,7 @@
             <div class="presets-row">
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(27.0815)">Recombinación CMB (z ≈ 1100)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.0176)">Primeras Galaxias (z ≈ 10)</button>
-                <button class="preset-btn" onclick="seleccionarEpocaCosmica(28.411455)">Transición Acelerada (z ≈ 0.622)</button>
+                <button class="preset-btn" onclick="seleccionarEpocaCosmica(COSMO_TDE.nt_trans)">Transición Acelerada (z ≈ 0.62173)</button>
                 <button class="preset-btn sync-btn" onclick="seleccionarEpocaCosmica(28.509830)">Era Actual (z = 0 | n_t = 28.509830)</button>
                 <button class="preset-btn" onclick="seleccionarEpocaCosmica(29.2)">Futuro Dominado por Λ (z → -0.9)</button>
             </div>
@@ -599,8 +599,19 @@
         Omega_r0: 8.851e-5,  // Fotones + N_eff = 3.044 neutrinos
         get Omega_DM0() { return 1 - this.Omega_L0 - this.Omega_b0 - this.Omega_r0; },
         get Omega_M0()  { return this.Omega_DM0 + this.Omega_b0; },
-        get H0_kms()    { return this.MPC_TO_KM / (this.tP * Math.pow(this.alphaInv, this.nt0)); }
-    };
+        get H0_kms()    { return this.MPC_TO_KM / (this.tP * Math.pow(this.alphaInv, this.nt0)); },
+  get z_trans() {
+     let lo = 0.5, hi = 0.7;
+     for (let i = 0; i < 60; i++) {
+         let mid = 0.5 * (lo + hi), opz = 1 + mid;
+         let num = 2 * this.Omega_r0 * Math.pow(opz, 4) + this.Omega_M0 * Math.pow(opz, 3) - 2 * this.Omega_L0;
+         if (num > 0) hi = mid; else lo = mid;
+     }
+     return 0.5 * (lo + hi); // 0.62173
+ },
+ get nt_trans() { return this.nt0 - Math.log(1 + this.z_trans) / Math.log(this.alphaInv); } // 28.411457
+
+   };
     function H_pavon(z) {
 	const opz = 1 + z;
         const Ez = Math.sqrt(
@@ -1199,10 +1210,10 @@
             p4Banner.innerText = "ERA DE RADIACIÓN PRIMORDIAL (z > 3400): DOMINIO RELATIVISTA DE FOTONES";
             p4Banner.style.backgroundColor = "#ea580c";
         } else if (decel_q > 0.1) {
-            p4Banner.innerText = "ERA DE MATERIA (3400 > z > 0.622): DESACELERACIÓN Y FORMACIÓN DE ESTRUCTURAS";
+            p4Banner.innerText = "ERA DE MATERIA (3400 > z > 0.62173): DESACELERACIÓN Y FORMACIÓN DE ESTRUCTURAS";
             p4Banner.style.backgroundColor = "#2563eb";
         } else if (decel_q <= 0.1 && decel_q >= -0.1) {
-            p4Banner.innerText = "PUNTO DE INFLEXIÓN CÓSMICA (z ≈ 0.622): INICIO DE LA ACELERACIÓN";
+            p4Banner.innerText = "PUNTO DE INFLEXIÓN CÓSMICA (z ≈ 0.62173): INICIO DE LA ACELERACIÓN";
             p4Banner.style.backgroundColor = "#7c3aed";
         } else {
             p4Banner.innerText = "ÉPOCA OBSERVACIONAL: EXPANSIÓN ACELERADA (DOMINIO DE ENERGÍA OSCURA)";
@@ -1881,7 +1892,7 @@ function calcularCurvaturaEinstein() {
 
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #f43f5e;">
         <div style="font-size:0.85em; color:#8b949e;">Saturación Límite Cuántico Stoney (K_max)</div>
-        <div style="font-size:1.05em; font-weight:bold; color:#f43f5e;">${ratioCuantico < 0.001 ? ratioCuantico.toExponential(3) : ratioCuantico.toFixed(4)} % del límite</div>
+       <div style="font-size:1.05em; font-weight:bold; color:#f43f5e;">${ratioCuantico > 100 ? '100% del límite (Cociente real: ' + (ratioCuantico / 100).toExponential(2) + ' × K_max)' : (ratioCuantico < 0.001 ? ratioCuantico.toExponential(3) : ratioCuantico.toFixed(4)) + ' % del límite'}</div>
         <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">K_max(M_s) = ${K_max_stoney.toExponential(3)} m⁻⁴</div>
       </div>
     `;
@@ -2066,7 +2077,8 @@ function exportarReporteCompletoPavon() {
     '6. PESTAÑA 6: ECUACIÓN DE EINSTEIN (G_μν) Y CURVATURA ESPACIOTEMPORAL',
     `   - Curvatura Local de Kretschmann K(M):        ${K_kretschmann.toExponential(6)} m⁻⁴`,
     `   - Límite Máximo Cuántico K_max(M_s):          ${K_max.toExponential(6)} m⁻⁴`,
-    `   - Saturación del Piso Cuántico A_min:         ${Math.min((K_kretschmann / K_max) * 100, 100).toFixed(4)} %`,
+    `   - Saturación del Piso Cuántico A_min:      ${(K_kretschmann / K_max) > 1 ? '100.0000 % (Cociente real: ' + (K_kretschmann / K_max).toExponential(2) + ' × K_max)' : ((K_kretschmann / K_max) * 100).toFixed(4) + ' %'}`,
+
     '   - Singularidad Infinita:                      ELIMINADA (Acotada por A_min = l_P²)',
     '',
     '7. FUNDAMENTO TEÓRICO Y LAS 4 PREDICCIONES FALSABLES (MICRO Y MACROCOSMOS)',
@@ -2076,6 +2088,7 @@ function exportarReporteCompletoPavon() {
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
     '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + ' (Conjunto único: Ω_Λ=' + COSMO_TDE.Omega_L0.toFixed(5) + ', Ω_m=' + COSMO_TDE.Omega_M0.toFixed(5) + ', Ω_b=' + COSMO_TDE.Omega_b0.toFixed(5) + ', Ω_r=' + COSMO_TDE.Omega_r0.toExponential(3) + ').',
     '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
+    '     * Transición acelerada exacta (q = 0): z_trans = ' + COSMO_TDE.z_trans.toFixed(5) + ' (n_t = ' + COSMO_TDE.nt_trans.toFixed(6) + ').',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
     '   [Predicción 4 - Regularización de Singularidades]: Curvatura acotada en K_max = 6.869e+137 m⁻⁴ (r ≥ l_P, M ≥ M_s).',
