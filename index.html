@@ -612,7 +612,25 @@
  get nt_trans() { return this.nt0 - Math.log(1 + this.z_trans) / Math.log(this.alphaInv); } // 28.411457
 
    };
-    function H_pavon(z) {
+ function evaluarCurvaturaPavon(masaBH, rInputStr) {
+    const h = 6.62607015e-34, hbar = h / (2 * Math.PI), c = 299792458;
+    const Ms = 1.859210e-9, alphaInv = 137.036035;
+    const G_pavon = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
+    const lP = Math.sqrt((hbar * G_pavon) / Math.pow(c, 3));
+    const A_min = lP * lP;
+    const Rs = (2 * G_pavon * masaBH) / (c * c);
+    let rEval = Rs, enHorizonte = true;
+    if (rInputStr && rInputStr.trim() !== '') {
+        const rVal = parseFloat(rInputStr);
+        if (!isNaN(rVal) && rVal > Rs) { rEval = rVal; enHorizonte = false; }
+    }
+    const K = (12 * Rs * Rs) / Math.pow(rEval, 6);
+    const K_max = 3 / (64 * A_min * A_min);
+    const ratioReal = K / K_max;
+    return { Rs, rEval, enHorizonte, K, K_max, ratioReal };
+}
+
+   function H_pavon(z) {
 	const opz = 1 + z;
         const Ez = Math.sqrt(
             COSMO_TDE.Omega_r0 * Math.pow(opz, 4) +
@@ -1865,9 +1883,10 @@ function calcularCurvaturaEinstein() {
   }
 
   // Escalar de Kretschmann completo K(r) = 12 * R_s² / r⁶ (equivale a 3/(4 R_s⁴) cuando r = R_s)
-  const K_kretschmann = (12 * Rs * Rs) / Math.pow(rEval, 6);
-  const K_max_stoney = 3 / (64 * A_min * A_min);
-  const ratioCuantico = Math.min((K_kretschmann / K_max_stoney) * 100, 100);
+  const curvEval = evaluarCurvaturaPavon(masaBH, inputRadio ? inputRadio.value : '');
+  const K_kretschmann = curvEval.K;
+  const K_max_stoney = curvEval.K_max;
+ const ratioCuantico = curvEval.ratioReal * 100;
 
   const grid = document.getElementById('curvResultadosGrid');
   if (grid) {
@@ -1887,7 +1906,7 @@ function calcularCurvaturaEinstein() {
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #ffa657;">
         <div style="font-size:0.85em; color:#8b949e;">Curvatura Local Horizonte K(M) (Pestaña 2)</div>
         <div style="font-size:1.05em; font-weight:bold; color:#ffa657;">${K_kretschmann.toExponential(4)} m⁻⁴</div>
-        <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">Masa activa: ${masaBH.toExponential(3)} kg (R_s = ${Rs.toExponential(2)} m)</div>
+        <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">Radio evaluación: r = ${curvEval.rEval.toExponential(3)} m (${curvEval.enHorizonte ? 'Horizonte R_s' : 'r > R_s'}) | M = ${masaBH.toExponential(3)} kg</div>
       </div>
 
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #f43f5e;">
@@ -2031,8 +2050,11 @@ function exportarReporteCompletoPavon() {
   const masaBH = inputBH ? parseFloat(inputBH.value) : 1e9;
   const Rs = (2 * G_pavon * masaBH) / (c * c);
   const T_pavon = (hbar * Math.pow(c, 3)) / (8 * Math.PI * G_pavon * masaBH * kB);
-  const K_kretschmann = 3 / (4 * Math.pow(Rs, 4));
-  const K_max = 3 / (64 * A_min * A_min);
+  
+const inputRadioRep = document.getElementById('curvRadioInput');
+const curvRep = evaluarCurvaturaPavon(masaBH, inputRadioRep ? inputRadioRep.value : '');
+const K_kretschmann = curvRep.K;
+const K_max = curvRep.K_max;
 
   const gwM1 = document.getElementById('gwM1') ? document.getElementById('gwM1').value : 'N/A';
   const gwM2 = document.getElementById('gwM2') ? document.getElementById('gwM2').value : 'N/A';
@@ -2075,9 +2097,10 @@ function exportarReporteCompletoPavon() {
     `   - Predicciones Guardadas en Bitácora:         ${typeof listaPrediccionesGW !== 'undefined' ? listaPrediccionesGW.length : 0} registros`,
     '',
     '6. PESTAÑA 6: ECUACIÓN DE EINSTEIN (G_μν) Y CURVATURA ESPACIOTEMPORAL',
-    `   - Curvatura Local de Kretschmann K(M):        ${K_kretschmann.toExponential(6)} m⁻⁴`,
-    `   - Límite Máximo Cuántico K_max(M_s):          ${K_max.toExponential(6)} m⁻⁴`,
-    `   - Saturación del Piso Cuántico A_min:      ${(K_kretschmann / K_max) > 1 ? '100.0000 % (Cociente real: ' + (K_kretschmann / K_max).toExponential(2) + ' × K_max)' : ((K_kretschmann / K_max) * 100).toFixed(4) + ' %'}`,
+    `   - Radio de Evaluación r:                  ${curvRep.rEval.toExponential(6)} m (${curvRep.enHorizonte ? 'Horizonte R_s' : 'Superficie r > R_s'})`,
+    `   - Curvatura Local de Kretschmann K(r):    ${curvRep.K.toExponential(6)} m⁻⁴`,
+    `   - Límite Máximo Cuántico K_max(M_s):      ${curvRep.K_max.toExponential(6)} m⁻⁴`,
+    `   - Cociente Real K / K_max:                ${curvRep.ratioReal.toExponential(6)} (${curvRep.ratioReal > 1 ? '100.0000 % del límite visual' : (curvRep.ratioReal * 100).toFixed(4) + ' % del límite'})`,
 
     '   - Singularidad Infinita:                      ELIMINADA (Acotada por A_min = l_P²)',
     '',
