@@ -1904,13 +1904,13 @@ function calcularCurvaturaEinstein() {
       </div>
 
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #ffa657;">
-        <div style="font-size:0.85em; color:#8b949e;">Curvatura Local Horizonte K(M) (Pestaña 2)</div>
+        <div style="font-size:0.85em; color:#8b949e;">Curvatura Clásica Kretschmann K_cl(r) (Pestaña 2)</div>
         <div style="font-size:1.05em; font-weight:bold; color:#ffa657;">${K_kretschmann.toExponential(4)} m⁻⁴</div>
         <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">Radio evaluación: r = ${curvEval.rEval.toExponential(3)} m (${curvEval.enHorizonte ? 'Horizonte R_s' : 'r > R_s'}) | M = ${masaBH.toExponential(3)} kg</div>
       </div>
 
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #f43f5e;">
-        <div style="font-size:0.85em; color:#8b949e;">Saturación Límite Cuántico Stoney (K_max)</div>
+        <div style="font-size:0.85em; color:#8b949e;">Umbral Fenomenológico K_max (A_min = l_P²)</div>
        <div style="font-size:1.05em; font-weight:bold; color:#f43f5e;">${ratioCuantico > 100 ? '100% del límite (Cociente real: ' + (ratioCuantico / 100).toExponential(2) + ' × K_max)' : (ratioCuantico < 0.001 ? ratioCuantico.toExponential(3) : ratioCuantico.toFixed(4)) + ' % del límite'}</div>
         <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">K_max(M_s) = ${K_max_stoney.toExponential(3)} m⁻⁴</div>
       </div>
@@ -2017,7 +2017,7 @@ function dibujarMallaCurvatura(masaBH, Ms) {
   ctx.setLineDash([]);
   ctx.fillStyle = '#f43f5e';
   ctx.font = '11px monospace';
-  ctx.fillText('Piso Cuántico de Curvatura (A_min = l_P² | Sin singularidad infinita)', 50, yLimite + 15);
+  ctx.fillText('Umbral Fenomenológico K_max (A_min = l_P² | Corte propuesto de referencia)', 50, yLimite + 15);
 }
 
 // Calcular al iniciar y al hacer clic en la Pestaña 6
@@ -2097,12 +2097,11 @@ const K_max = curvRep.K_max;
     `   - Predicciones Guardadas en Bitácora:         ${typeof listaPrediccionesGW !== 'undefined' ? listaPrediccionesGW.length : 0} registros`,
     '',
     '6. PESTAÑA 6: ECUACIÓN DE EINSTEIN (G_μν) Y CURVATURA ESPACIOTEMPORAL',
-    `   - Radio de Evaluación r:                  ${curvRep.rEval.toExponential(6)} m (${curvRep.enHorizonte ? 'Horizonte R_s' : 'Superficie r > R_s'})`,
-    `   - Curvatura Local de Kretschmann K(r):    ${curvRep.K.toExponential(6)} m⁻⁴`,
-    `   - Límite Máximo Cuántico K_max(M_s):      ${curvRep.K_max.toExponential(6)} m⁻⁴`,
-    `   - Cociente Real K / K_max:                ${curvRep.ratioReal.toExponential(6)} (${curvRep.ratioReal > 1 ? '100.0000 % del límite visual' : (curvRep.ratioReal * 100).toFixed(4) + ' % del límite'})`,
+     `   - Curvatura Clásica Kretschmann K_cl(r):  ${curvRep.K.toExponential(6)} m⁻⁴`,
+     `   - Umbral Fenomenológico K_max(A_min):     ${curvRep.K_max.toExponential(6)} m⁻⁴`,
+     `   - Cociente Real K_cl / K_max:             ${curvRep.ratioReal.toExponential(6)} (${curvRep.ratioReal > 1 ? 'Supera el umbral fenomenológico' : (curvRep.ratioReal * 100).toFixed(4) + ' % del umbral'})`,
+     '   - Estatus de Regularización:              Corte fenomenológico propuesto (A_min = l_P²; derivación dinámica K_reg pendiente)',
 
-    '   - Singularidad Infinita:                      ELIMINADA (Acotada por A_min = l_P²)',
     '',
     '7. FUNDAMENTO TEÓRICO Y LAS 4 PREDICCIONES FALSABLES (MICRO Y MACROCOSMOS)',
     '   - Postulado Base: Transición térmica primordial (n_t = 0.5 -> 1) en M_s acopla radiación y gravedad via α⁻¹.',
@@ -2114,7 +2113,7 @@ const K_max = curvRep.K_max;
     '     * Transición acelerada exacta (q = 0): z_trans = ' + COSMO_TDE.z_trans.toFixed(5) + ' (n_t = ' + COSMO_TDE.nt_trans.toFixed(6) + ').',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,
-    '   [Predicción 4 - Regularización de Singularidades]: Curvatura acotada en K_max = 6.869e+137 m⁻⁴ (r ≥ l_P, M ≥ M_s).',
+    '   [Predicción 4 - Corte Fenomenológico de Curvatura]: Umbral propuesto K_max = 6.869e+137 m⁻⁴ (A_min = l_P²; derivación dinámica K_reg pendiente).',
     '     * Apagado silencioso de agujeros negros primordiales en M_s (ausencia de estallidos gamma infinitos).',
     '',
     '========================================================================',
