@@ -1187,22 +1187,16 @@
             ? redshift_z.toFixed(3)
             : redshift_z.toExponential(2);
 
-        const H0_pavon = 3.085677581491367e19 / (5.391247e-44 * Math.pow(137.035999, nt_actual));
         const Mpc_en_m = 3.085677581491367e22;
-        const H0_si = (H0_pavon * 1000) / Mpc_en_m;
-
-        // Fracciones actuales incluyendo Radiación cósmica (fotones + neutrinos)
-        const Omega_L0 = Math.log(28.509830) / Math.log(137.035999); // 0.681001 (Fijado por teoría)
-        const Omega_b0 = 0.04706;  // BBN pura (Omega_b h^2 = 0.02220)
-        const Omega_r0 = 8.851e-5; // Fotones + N_eff = 3.044 neutrinos
-        const Omega_DM0 = 1 - Omega_L0 - Omega_b0 - Omega_r0; // 0.271851 (Deducido por planitud)
-        const Omega_M0 = Omega_DM0 + Omega_b0; // 0.318911
-
-
-        // Ecuación de Friedmann completa (Radiación + Materia + Energía Oscura)
-        const E_z_sq = Omega_L0 + Omega_M0 * Math.pow(1 + redshift_z, 3) + Omega_r0 * Math.pow(1 + redshift_z, 4);
-        const H_z_si = H0_si * Math.sqrt(E_z_sq);
-        const H_z_kms = H0_pavon * Math.sqrt(E_z_sq);
+        const Omega_L0 = COSMO_TDE.Omega_L0;
+        const Omega_r0 = COSMO_TDE.Omega_r0;
+        const Omega_M0 = COSMO_TDE.Omega_M0;
+        const Omega_b0 = 0.04706;
+        const Omega_DM0 = Omega_M0 - Omega_b0;
+        const H_z_kms = H_pavon(redshift_z);
+        const H_z_si = (H_z_kms * 1000) / Mpc_en_m;
+        const H0_si = (COSMO_TDE.H0_kms * 1000) / Mpc_en_m;
+        const E_z_sq = Math.pow(H_z_kms / COSMO_TDE.H0_kms, 2);
 
         const rho_crit_kg = (3 * Math.pow(H_z_si, 2)) / (8 * Math.PI * G_pavon);
         const energy_crit_j = rho_crit_kg * Math.pow(c, 2);
@@ -1246,8 +1240,8 @@
     const Ms = 1.859210e-9;
     const G_p = (h * c) / (alphaInv * 2 * Math.PI * Ms * Ms);
 
-    // Calcular H(nt) en km/s/Mpc calibrado a 69.307 en nt = 28.509830
-    const H_actual = 3.085677581e19 / (t_p * Math.pow(137.035999, 28.509830));
+   // Usar función global H_pavon(0) (= COSMO_TDE.H0_kms = 68.686 km/s/Mpc)
+    const H_actual = H_pavon(0);
     const H_si = (H_actual * 1000) / 3.08567758e22; // s^-1
     const rho_crit = (3 * H_si * H_si) / (8 * Math.PI * G_p);
     const omegaDM = typeof om_dm !== 'undefined' ? om_dm : 0.2645;
@@ -1911,7 +1905,8 @@ function calcularCurvaturaEinstein() {
 
       <div style="background:#161b22; padding:12px; border-radius:6px; border-left:4px solid #f43f5e;">
         <div style="font-size:0.85em; color:#8b949e;">Umbral Fenomenológico K_max (A_min = l_P²)</div>
-       <div style="font-size:1.05em; font-weight:bold; color:#f43f5e;">${ratioCuantico > 100 ? '100% del límite (Cociente real: ' + (ratioCuantico / 100).toExponential(2) + ' × K_max)' : (ratioCuantico < 0.001 ? ratioCuantico.toExponential(3) : ratioCuantico.toFixed(4)) + ' % del límite'}</div>
+       <div style="font-size:1.05em; font-weight:bold; color:#f43f5e;">${ratioCuantico > 100 ? 'Supera el umbral (K_cl/K_max = ' + (ratioCuantico / 100).toExponential(2) + ')'
+ : (ratioCuantico < 0.001 ? ratioCuantico.toExponential(3) : ratioCuantico.toFixed(4)) + ' % del umbral'}</div>
         <div style="font-size:0.82em; margin-top:4px; color:#c9d1d9;">K_max(M_s) = ${K_max_stoney.toExponential(3)} m⁻⁴</div>
       </div>
     `;
@@ -2087,7 +2082,7 @@ const K_max = curvRep.K_max;
     `   - Masa Activa del Horizonte (M):              ${masaBH.toExponential(6)} kg`,
     `   - Radio de Schwarzschild (R_s):               ${Rs.toExponential(6)} m`,
     `   - Temperatura de Horizonte Pavón (T):         ${T_pavon.toFixed(7)} K`,
-    `   - Estado Límite Cuántico:                     ${masaBH <= Ms * 1.01 ? 'ESTABILIZADO EN M_s (Remanente Cuántico)' : 'En fase de evaporación hacia M_s'}`,
+    `   - Estado Límite Cuántico:                 ${masaBH <= Ms * 1.01 ? 'Remanente estabilizado en M_s (hipótesis del modelo)' : 'En fase de evaporación hacia M_s'}`,
     '',
     '4. PESTAÑA 3: PARTÍCULAS ELEMENTALES Y CONVERGENCIA DE FUERZAS',
     '   - Calibración:                                CODATA & Escalas Escalares Pavón',
