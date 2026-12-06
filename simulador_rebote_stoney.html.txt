@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDE — Módulo Teórico: Rebote de Stoney (0.5 ≤ n_t ≤ 1.0)</title>
+<style>
+  body { background:#0b0f19; color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; margin:0; padding:20px; }
+  .container { max-width:1100px; margin:0 auto; }
+  .header { background:linear-gradient(135deg,#1e1b4b,#311042); border:1px solid #6366f1; border-radius:12px; padding:20px; margin-bottom:20px; }
+  .header h1 { margin:0 0 8px 0; font-size:1.5em; color:#a5b4fc; }
+  .header p { margin:0; color:#cbd5e1; font-size:0.95em; }
+  .card { background:#111827; border:1px solid #374151; border-radius:10px; padding:18px; margin-bottom:18px; }
+  .slider-row { display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin:12px 0; }
+  input[type=range] { flex:1; min-width:250px; accent-color:#8b5cf6; cursor:pointer; }
+  .btn-group { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  button { background:#1f2937; color:#e2e8f0; border:1px solid #4b5563; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600; }
+  button:hover { background:#374151; border-color:#8b5cf6; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:15px; }
+  .metric { background:#0f172a; border:1px solid #1e293b; border-left:4px solid #8b5cf6; border-radius:8px; padding:14px; }
+  .metric-title { font-size:0.8em; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; }
+  .metric-val { font-size:1.25em; font-weight:700; color:#f8fafc; margin:6px 0; font-family:monospace; }
+  .metric-sub { font-size:0.82em; color:#64748b; }
+  canvas { width:100%; height:300px; background:#090d16; border:1px solid #1e293b; border-radius:8px; margin-top:10px; }
+  .formula-box { background:#0f172a; border:1px dashed #4f46e5; padding:12px; border-radius:8px; font-family:monospace; font-size:0.9em; color:#c7d2fe; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Pestaña 7 (Prototipo): Transición Dinámica del Rebote de Stoney (0.5 ≤ n_t ≤ 1.0)</h1>
+    <p>Acción efectiva de Palatini L_eff(R) = 2 R_b [1 − √(1 − R/R_b)] | Saturación geométrica A_s ∝ l_s² (n_b = 0.5) → Empalme Planck (n_t = 1.0)</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+      <strong>Índice de Escala Sub-Planckiano (n_t): <span id="ntLabel" style="color:#a78bfa; font-size:1.2em;">0.5000</span></strong>
+      <span id="regimeBadge" style="background:#312e81; color:#c7d2fe; padding:4px 10px; border-radius:20px; font-size:0.85em; font-weight:600;">INSTANTE DEL REBOTE (H = 0)</span>
+    </div>
+    <div class="slider-row">
+      <span>n_b = 0.50</span>
+      <input type="range" id="ntSlider" min="0.5000" max="1.0000" step="0.0005" value="0.5000" oninput="actualizarRebote()">
+      <span>n_Pl = 1.00</span>
+    </div>
+    <div class="btn-group">
+      <button onclick="setNt(0.5000)">1. Rebote Exacto (n_b = 0.500)</button>
+      <button onclick="setNt(0.5145)">2. Pico Máximo Expansión (H_max)</button>
+      <button onclick="setNt(0.7500)">3. Punto Medio Sub-Planck (n_t = 0.75)</button>
+      <button onclick="setNt(1.0000)">4. Frontera de Planck (n_t = 1.000)</button>
+    </div>
+
+    <div class="grid">
+      <div class="metric" style="border-left-color:#ec4899;">
+        <div class="metric-title">Tiempo Cósmico t(n_t)</div>
+        <div class="metric-val" id="valTiempo">--</div>
+        <div class="metric-sub" id="subTiempo">Δt desde el rebote: 0 s</div>
+      </div>
+      <div class="metric" style="border-left-color:#10b981;">
+        <div class="metric-title">Factor de Escala a(t) / a_b</div>
+        <div class="metric-val" id="valEscala">1.000000</div>
+        <div class="metric-sub" id="subEscala">Densidad ρ / ρ_b = 1.000000</div>
+      </div>
+      <div class="metric" style="border-left-color:#3b82f6;">
+        <div class="metric-title">Hubble Dinámico H_TDE(t)</div>
+        <div class="metric-val" id="valHubbleTDE">0.000e+0 s⁻¹</div>
+        <div class="metric-sub" id="subHubbleClasico">Einstein clásico: H_cl = --</div>
+      </div>
+      <div class="metric" style="border-left-color:#f59e0b;">
+        <div class="metric-title">Aceleración ä / a</div>
+        <div class="metric-val" id="valAcel">--</div>
+        <div class="metric-sub" id="subAcel">Fase repulsiva cuántica (ä > 0)</div>
+      </div>
+    </div>
+
+    <div class="formula-box" id="formulaActiva">
+      Ecuación dinámica: H²(t) = (8πG / 3) · ρ(t) · [1 − ρ(t)/ρ_b] | Solución exacta: a(t) = a_b · [1 + 4 ω_b² (t − t_b)²]^(1/4)
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Evolución Dinámica a través del Rebote: Factor de Escala a(t)/a_b (Verde) y Tasa H(t)/H_max (Azul)</strong>
+    <canvas id="canvasRebote" width="1040" height="300"></canvas>
+  </div>
+
+  <div class="card">
+    <strong>Nucleación de Remanentes Estables de Masa de Stoney (M_s = 1.85921 × 10⁻⁹ kg → Ω_DM,0 = 0.27194)</strong>
+    <div class="grid">
+      <div class="metric" style="border-left-color:#06b6d4;">
+        <div class="metric-title">Fracción de Nucleación ε_nuc</div>
+        <div class="metric-val">2.37 × 10⁻²⁷</div>
+        <div class="metric-sub">1 remanente M_s por 4.22 × 10²⁶ celdas Stoney</div>
+      </div>
+      <div class="metric" style="border-left-color:#8b5cf6;">
+        <div class="metric-title">Densidad Local Solar n_DM,☉</div>
+        <div class="metric-val">2.88 × 10⁻¹³ m⁻³</div>
+        <div class="metric-sub">1 remanente M_s por cubo de 15.1 km de lado</div>
+      </div>
+      <div class="metric" style="border-left-color:#14b8a6;">
+        <div class="metric-title">Temperatura Rebote T_b</div>
+        <div class="metric-val">3.55 × 10³⁰ K</div>
+        <div class="metric-sub">T_b = C_0 · T_P · (α⁻¹)^(-0.75)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const alphaInv = 137.035999;
+const tP = 5.391247e-44;
+const tb = tP * Math.pow(alphaInv, 0.5);
+const omega_b = Math.sqrt((8 * Math.PI / 3) * alphaInv) / tP;
+
+function setNt(val) {
+  document.getElementById('ntSlider').value = val.toFixed(4);
+  actualizarRebote();
+}
+
+function actualizarRebote() {
+  const nt = parseFloat(document.getElementById('ntSlider').value);
+  document.getElementById('ntLabel').innerText = nt.toFixed(4);
+
+  const t = tP * Math.pow(alphaInv, nt);
+  const dt = Math.max(0, t - tb);
+  const u = 2 * omega_b * dt;
+
+  const x = Math.pow(1 + u * u, 0.25);
+  const rho_ratio = 1 / Math.pow(x, 4);
+  const H_tde = (2 * omega_b * omega_b * dt) / (1 + u * u);
+  const H_clasico = omega_b / (x * x);
+  const acel = (2 * omega_b * omega_b * (1 - u * u)) / Math.pow(1 + u * u, 2);
+
+  document.getElementById('valTiempo').innerText = t.toExponential(4) + ' s';
+  document.getElementById('subTiempo').innerText = 'Δt = t − t_b = ' + dt.toExponential(3) + ' s';
+  document.getElementById('valEscala').innerText = x.toFixed(6);
+  document.getElementById('subEscala').innerText = 'Densidad ρ / ρ_b = ' + rho_ratio.toExponential(4);
+  document.getElementById('valHubbleTDE').innerText = H_tde.toExponential(4) + ' s⁻¹';
+  document.getElementById('subHubbleClasico').innerText = 'Sin corte: H_cl = ' + H_clasico.toExponential(3) + ' s⁻¹';
+  document.getElementById('valAcel').innerText = acel.toExponential(3) + ' s⁻²';
+
+  const badge = document.getElementById('regimeBadge');
+  const subAcel = document.getElementById('subAcel');
+  if (nt <= 0.5005) {
+    badge.innerText = 'INSTANTE DEL REBOTE (n_b = 0.5 | H = 0)';
+    badge.style.background = '#831843';
+    subAcel.innerText = 'Aceleración repulsiva máxima (ä > 0)';
+  } else if (u < 1.0) {
+    badge.innerText = 'ACELERACIÓN DE REBOTE (ä > 0)';
+    badge.style.background = '#4c1d95';
+    subAcel.innerText = 'Expansión acelerada sub-planckiana (ä > 0)';
+  } else if (nt < 0.995) {
+    badge.innerText = 'TRANSICIÓN RADIATIVA (0.5 < n_t < 1.0)';
+    badge.style.background = '#1e3a8a';
+    subAcel.innerText = 'Frenado radiativo hacia Planck (ä < 0)';
+  } else {
+    badge.innerText = 'EMPALME FRONTERA DE PLANCK (n_t = 1.0)';
+    badge.style.background = '#065f46';
+    subAcel.innerText = 'Empalme continuo con Etapa 2 (a ∝ t¹/²)';
+  }
+
+  dibujarGrafica(dt);
+}
+
+function dibujarGrafica(dtActual) {
+  const canvas = document.getElementById('canvasRebote');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const tMin = -3 / omega_b, tMax = 5 / omega_b;
+  const toX = (tau) => 60 + ((tau - tMin) / (tMax - tMin)) * (W - 90);
+  const zeroY = H * 0.62;
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(60, zeroY); ctx.lineTo(W - 30, zeroY);
+  ctx.moveTo(toX(0), 20); ctx.lineTo(toX(0), H - 25);
+  ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px monospace';
+  ctx.fillText('Rebote n_b = 0.5 (t = t_b)', toX(0) + 6, 32);
+  ctx.fillText('H = 0', 18, zeroY + 4);
+  ctx.fillText('Contracción (H < 0)', 80, H - 12);
+  ctx.fillText('Expansión Post-Rebote (H > 0)', toX(0) + 120, H - 12);
+
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 400; i++) {
+    const tau = tMin + (i / 400) * (tMax - tMin);
+    const u = 2 * omega_b * tau;
+    const hNorm = (2 * u) / (1 + u * u);
+    const px = toX(tau);
+    const py = zeroY - hNorm * (H * 0.35);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 400; i++) {
+    const tau = tMin + (i / 400) * (tMax - tMin);
+    const u = 2 * omega_b * tau;
+    const aVal = Math.pow(1 + u * u, 0.25);
+    const px = toX(tau);
+    const py = zeroY - (aVal - 0.5) * 45;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  const tauClamp = Math.min(dtActual, tMax);
+  const pxCur = toX(tauClamp);
+ctx.strokeStyle = '#f43f5e';
+ctx.setLineDash([4, 4]);
+ctx.beginPath();
+ctx.moveTo(pxCur, 20); ctx.lineTo(pxCur, H - 25);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+actualizarRebote();
+</script>
+</body>
+</html>
