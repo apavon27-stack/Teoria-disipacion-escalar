@@ -110,9 +110,16 @@ def main():
     h_tde = H0_tde / 100.0
     ombh2_tde = 0.02220
     omch2_tde = 0.31900 * (h_tde ** 2) - ombh2_tde  # = 0.128297
+    # Caso de sensibilidad: Anclaje térmico exacto en centro de Fixsen (T_CMB = 2.72548 K -> n = 28.511433, H0 = 68.146)
+    H0_tde_fixsen = 68.146
+    h_fixsen = H0_tde_fixsen / 100.0
+    Omega_m_fixsen = 0.31899
+    omch2_tde_fixsen = Omega_m_fixsen * (h_fixsen ** 2) - ombh2_tde  # = 0.125937
+
 
     modelos = [
         ("1. TDE (Fijada a priori)", H0_tde, ombh2_tde, omch2_tde, 0.00),
+        ("1b. TDE (Sensibilidad Fixsen T=2.72548 K)", H0_tde_fixsen, ombh2_tde, omch2_tde_fixsen, 0.00),
         ("2a. ΛCDM DESI+BBN (Centrales pub.)", 68.510, 0.02218, 0.11730, 0.06),
         ("2b. ΛCDM DESI+BBN (Mínimo continuo)", 68.530, 0.02218, 0.11710, 0.06),
         ("3. ΛCDM Planck 2018 (Fijado CMB)", 67.360, 0.02237, 0.12000, 0.06),
