@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """
-TEST 2 — Teoría de Disipación Escalar (TDE) vs. ΛCDM (DESI DR2 BAO)
+TEST 2 DEFINITIVO — Teoría de Disipación Escalar (TDE) vs. ΛCDM (DESI DR2 BAO)
 Autor: Álex Pavón
 Repositorio: https://github.com
 
-Archivos de datos DESI DR2 utilizados (CobayaSampler/bao_data -> desi_bao_dr2):
+Archivos oficiales DESI DR2 utilizados (CobayaSampler/bao_data -> desi_bao_dr2):
   - Vector de medias (13 observables BAO): desi_gaussian_bao_ALL_GCcomb_mean.txt
   - Matriz de covarianza (13x13):         desi_gaussian_bao_ALL_GCcomb_cov.txt
-  - Metadatos del dataset:                desi_gaussian_bao_ALL_GCcomb.dataset
+
+Nota técnica sobre T_CMB en CAMB:
+  En todas las filas evaluadas en CAMB se mantiene explícita la temperatura
+  radiativa de entrada predeterminada TCMB = 2.7255 K para el cálculo del
+  horizonte sonoro r_d. En la fila 1b («Sensibilidad a la calibración con Fixsen»),
+  el anclaje en T_Fixsen = 2.72548 K fija el exponente n_{t,0} = 28.511433,
+  determinando H0 = 68.146 km/s/Mpc y Omega_m = 0.31899.
 """
 
 import os
@@ -15,10 +21,11 @@ import urllib.request
 import numpy as np
 import camb
 
-# 1. Identificación y descarga automática de los archivos oficiales DESI DR2 (CobayaSampler/bao_data)
 BASE_URL = "https://githubusercontent.com"
 ARCHIVO_MEAN = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
 ARCHIVO_COV = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
+TCMB_CAMB = 2.7255  # Temperatura de entrada predeterminada en CAMB [K]
+
 
 def obtener_datos_desi_dr2():
     for fname in (ARCHIVO_MEAN, ARCHIVO_COV):
@@ -41,7 +48,6 @@ def obtener_datos_desi_dr2():
     return np.array(z_list), np.array(val_list), tipo_list, cov, inv_cov
 
 
-# 2. Evaluación exacta en CAMB (RECFAST) para cada modelo cosmológico
 def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, inv_cov):
     pars = camb.CAMBparams()
     pars.set_cosmology(
@@ -50,7 +56,8 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
         omch2=omch2,
         mnu=mnu,
         omk=0.0,
-        tau=0.0544
+        tau=0.0544,
+        TCMB=TCMB_CAMB
     )
     pars.Recomb.recombination_model = "RECFAST"
     pars.InitPower.set_params(As=2.1e-9, ns=0.9649)
@@ -58,7 +65,7 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
 
     results = camb.get_results(pars)
     derived = results.get_derived_params()
-    rd = derived["rdrag"]  # Horizonte sonoro en el arrastre bariónico [Mpc]
+    rd = derived["rdrag"]
     c_kms = 299792.458
 
     pred = np.zeros_like(obs_arr)
@@ -82,7 +89,6 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
 
     h = H0 / 100.0
     Omega_m = (ombh2 + omch2 + (mnu / 93.14)) / (h ** 2)
-    Omega_L = 1.0 - Omega_m - results.omega_de * 0.0 - (4.18343e-5 / (h ** 2))
 
     return {
         "nombre": nombre,
@@ -97,32 +103,36 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
     }
 
 
+def imprimir_detalle_tde(titulo, z_arr, tipos, obs_arr, res):
+    print(f"\n{titulo} (H0 = {res['H0']:.3f} km/s/Mpc, r_d = {res['rd']:.2f} Mpc, χ² = {res['chi2']:.2f}):")
+    print(f"{'z_eff':>7} | {'Observable':<12} | {'DESI DR2':>10} | {'Predicho':>10} | {'Residuo':>10}")
+    print("-" * 60)
+    for z, t, o, p, d in zip(z_arr, tipos, obs_arr, res["pred"], res["diff"]):
+        print(f"{z:>7.3f} | {t:<12} | {o:>10.4f} | {p:>10.4f} | {d:>+10.4f}")
+
+
 def main():
     z_arr, obs_arr, tipos, cov, inv_cov = obtener_datos_desi_dr2()
-    print("=" * 84)
-    print("CONTRASTE BAO DESI DR2 (13 OBSERVABLES) — CAMB (RECFAST)")
-    print(f"Vector de medias: {ARCHIVO_MEAN} (N = {len(obs_arr)})")
-    print(f"Matriz covarianza: {ARCHIVO_COV} ({cov.shape[0]}x{cov.shape[1]})")
-    print("=" * 84)
+    print("=" * 94)
+    print(f"CONTRASTE BAO DESI DR2 (N = {len(obs_arr)}) — CAMB {camb.__version__} (RECFAST, TCMB = {TCMB_CAMB} K)")
+    print(f"Vector de medias: {ARCHIVO_MEAN} | Matriz de covarianza: {ARCHIVO_COV} ({cov.shape[0]}x{cov.shape[1]})")
+    print("=" * 94)
 
-    # Configuración 1: TDE (fijada a priori en n_t,0 = 28.509830, H0 = 68.686, Omega_m = 0.31900, mnu = 0)
+    # 1a. Configuración TDE adoptada (n_t,0 = 28.509830 -> H0 = 68.686, Omega_m = 0.31900, mnu = 0)
     H0_tde = 68.686
-    h_tde = H0_tde / 100.0
     ombh2_tde = 0.02220
-    omch2_tde = 0.31900 * (h_tde ** 2) - ombh2_tde  # = 0.128297
-    # Caso de sensibilidad: Anclaje térmico exacto en centro de Fixsen (T_CMB = 2.72548 K -> n = 28.511433, H0 = 68.146)
-    H0_tde_fixsen = 68.146
-    h_fixsen = H0_tde_fixsen / 100.0
-    Omega_m_fixsen = 0.31899
-    omch2_tde_fixsen = Omega_m_fixsen * (h_fixsen ** 2) - ombh2_tde  # = 0.125937
+    omch2_tde = 0.31900 * ((H0_tde / 100.0) ** 2) - ombh2_tde
 
+    # 1b. Sensibilidad a la calibración con Fixsen (n_t,0 = 28.511433 -> H0 = 68.146, Omega_m = 0.31899, mnu = 0)
+    H0_tde_fixsen = 68.146
+    omch2_tde_fixsen = 0.31899 * ((H0_tde_fixsen / 100.0) ** 2) - ombh2_tde
 
     modelos = [
-        ("1. TDE (Fijada a priori)", H0_tde, ombh2_tde, omch2_tde, 0.00),
-        ("1b. TDE (Sensibilidad Fixsen T=2.72548 K)", H0_tde_fixsen, ombh2_tde, omch2_tde_fixsen, 0.00),
-        ("2a. ΛCDM DESI+BBN (Centrales pub.)", 68.510, 0.02218, 0.11730, 0.06),
-        ("2b. ΛCDM DESI+BBN (Mínimo continuo)", 68.530, 0.02218, 0.11710, 0.06),
-        ("3. ΛCDM Planck 2018 (Fijado CMB)", 67.360, 0.02237, 0.12000, 0.06),
+        ("1a. TDE (Configuración adoptada)", H0_tde, ombh2_tde, omch2_tde, 0.00),
+        ("1b. TDE (Sensibilidad calibración Fixsen)", H0_tde_fixsen, ombh2_tde, omch2_tde_fixsen, 0.00),
+        ("2a. ΛCDM DESI+BBN (Centrales publicados)", 68.510, 0.02218, 0.11730, 0.06),
+        ("2b. ΛCDM DESI+BBN (Punto de referencia)", 68.530, 0.02218, 0.11710, 0.06),
+        ("3.  ΛCDM Planck 2018 (Fijado desde CMB)", 67.360, 0.02237, 0.12000, 0.06),
     ]
 
     resultados = []
@@ -130,18 +140,14 @@ def main():
         res = evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, inv_cov)
         resultados.append(res)
 
-    print(f"{'Modelo':<36} | {'H0':>7} | {'Ωb h²':>7} | {'Σmν [eV]':>8} | {'Ωm':>7} | {'r_d [Mpc]':>9} | {'χ²_BAO':>7}")
-    print("-" * 84)
+    print(f"{'Modelo':<42} | {'H0':>7} | {'Ωb h²':>7} | {'Σmν':>5} | {'Ωm':>7} | {'r_d [Mpc]':>9} | {'χ²_BAO':>7}")
+    print("-" * 94)
     for r in resultados:
-        print(f"{r['nombre']:<36} | {r['H0']:>7.3f} | {r['ombh2']:>7.5f} | {r['mnu']:>8.2f} | {r['Omega_m']:>7.5f} | {r['rd']:>9.2f} | {r['chi2']:>7.2f}")
+        print(f"{r['nombre']:<42} | {r['H0']:>7.3f} | {r['ombh2']:>7.5f} | {r['mnu']:>5.2f} | {r['Omega_m']:>7.5f} | {r['rd']:>9.2f} | {r['chi2']:>7.2f}")
 
-    print("\nDetalle punto a punto para la TDE (13 observables DESI DR2):")
-    print(f"{'z_eff':>7} | {'Observable':<12} | {'DESI DR2':>10} | {'TDE (CAMB)':>10} | {'Residuo':>10}")
-    print("-" * 60)
-    r_tde = resultados[0]
-    for z, t, o, p, d in zip(z_arr, tipos, obs_arr, r_tde["pred"], r_tde["diff"]):
-        print(f"{z:>7.3f} | {t:<12} | {o:>10.4f} | {p:>10.4f} | {d:>+10.4f}")
-    print("=" * 84)
+    imprimir_detalle_tde("Detalle 1a — TDE (Configuración adoptada)", z_arr, tipos, obs_arr, resultados[0])
+    imprimir_detalle_tde("Detalle 1b — TDE (Sensibilidad a la calibración con Fixsen)", z_arr, tipos, obs_arr, resultados[1])
+    print("=" * 94)
 
 
 if __name__ == "__main__":
