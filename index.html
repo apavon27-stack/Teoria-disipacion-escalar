@@ -551,7 +551,7 @@
       <ul style="margin: 0; padding-left: 18px; font-size: 0.85em; color: #c9d1d9; line-height: 1.5;">
         <li><strong>Núcleo Mínimo (r ≥ l_P):</strong> <span id="curvNucleoMax" style="color:#3fb950; font-weight:bold;">Calculando K_núcleo...</span></li>
         <li><strong>Freno en Stoney (M = M_s):</strong> <span id="curvFrenoStoney" style="color:#58a6ff; font-weight:bold;">Calculando T_max y K_max...</span></li>
-        <li><strong>Estado Teórico:</strong> Corte fenomenológico libre de infinitos (requiere derivación tensorial completa).</li>
+        <li><strong>Estado Teórico:</strong> Corte fenomenológico propuesto con regularizacion dinamica independiente (requiere derivación tensorial completa).</li>
       </ul>
     </div>
      <div style="background: #161b22; padding: 14px; border-radius: 8px; border-left: 4px solid #58a6ff;">
@@ -2104,7 +2104,7 @@ const K_max = curvRep.K_max;
     '   [Predicción 1 - Materia Oscura]: Remanentes estables de masa M_s = 1.859210e-9 kg.',
     '     * Densidad cósmica promedio: 1.322e-9 remanentes/km³ (≈ 1 remanente por cubo de 15.1 km en la galaxia).',
     '   [Predicción 2 - Tensión de Hubble]: Expansión intrínseca H(n_t) = ' + H_pavon(Math.pow(COSMO_TDE.alphaInv, COSMO_TDE.nt0 - nt) - 1).toFixed(3) + ' km/s/Mpc en n_t = ' + nt.toFixed(6) + ' (Conjunto único: Ω_Λ=' + COSMO_TDE.Omega_L0.toFixed(5) + ', Ω_m=' + COSMO_TDE.Omega_M0.toFixed(5) + ', Ω_b=' + COSMO_TDE.Omega_b0.toFixed(5) + ', Ω_r=' + COSMO_TDE.Omega_r0.toExponential(3) + ').',
-    '     * Punto medio de equilibrio entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
+    '     * Valor internedio adoptado entre Planck CMB (67.40) y consenso local H0DN 2026 (73.50).',
     '     * Transición acelerada exacta (q = 0): z_trans = ' + COSMO_TDE.z_trans.toFixed(5) + ' (n_t = ' + COSMO_TDE.nt_trans.toFixed(6) + ').',
     '   [Predicción 3 - Ecos en Ondas Gravitacionales]: Granularidad del horizonte (A_min) genera rebotes post-fusión.',
     `     * Retardo primer eco para sistema activo (M_f = ${gwMf} ${unidadGW}): ${gwMf !== 'N/A' ? (((4 * G_pavon * (parseFloat(gwMf) * (unidadGW === 'M_s' ? Ms : 1.98847e30)) / Math.pow(c, 3)) * Math.log(alphaInv)) * 1000).toFixed(4) + ' ms' : 'N/A'}.`,

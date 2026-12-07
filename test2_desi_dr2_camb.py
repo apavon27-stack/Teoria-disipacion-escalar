@@ -1,88 +1,141 @@
-# Autor: [Tu Nombre Completo] (apavon27-stack)
-# Teoría de Disipación Escalar (TDE) - Copyright (c) 2026 - Licencia MIT
-import urllib.request
+#!/usr/bin/env python3
+"""
+TEST 2 — Teoría de Disipación Escalar (TDE) vs. ΛCDM (DESI DR2 BAO)
+Autor: Álex Pavón
+Repositorio: https://github.com
+
+Archivos de datos DESI DR2 utilizados (CobayaSampler/bao_data -> desi_bao_dr2):
+  - Vector de medias (13 observables BAO): desi_gaussian_bao_ALL_GCcomb_mean.txt
+  - Matriz de covarianza (13x13):         desi_gaussian_bao_ALL_GCcomb_cov.txt
+  - Metadatos del dataset:                desi_gaussian_bao_ALL_GCcomb.dataset
+"""
+
 import os
+import urllib.request
 import numpy as np
 import camb
 
-# ==============================================================================
-# TEST 2: CONTRASTE BAO DESI DR2 CON CAMB - TEORÍA DE DISIPACIÓN ESCALAR (TDE)
-# Ejecución única y reproducible: parámetros fijos, r_d, vector y chi^2 activos
-# ==============================================================================
+# 1. Identificación y descarga automática de los archivos oficiales DESI DR2 (CobayaSampler/bao_data)
+BASE_URL = "https://githubusercontent.com"
+ARCHIVO_MEAN = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
+ARCHIVO_COV = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
 
-# 1. Conjunto único cerrado de parámetros de la TDE
-alpha_inv = 137.035999
-tP = 5.391247e-44
-MPC_TO_KM = 3.085677581491367e19
-nt0 = 28.509830
+def obtener_datos_desi_dr2():
+    for fname in (ARCHIVO_MEAN, ARCHIVO_COV):
+        if not os.path.exists(fname):
+            urllib.request.urlretrieve(BASE_URL + fname, fname)
 
-H0 = MPC_TO_KM / (tP * (alpha_inv ** nt0))        # 68.685985 km/s/Mpc
-h = H0 / 100.0
-Omega_L = np.log(nt0) / np.log(alpha_inv)        # 0.680911
-ombh2 = 0.02220                                  # Prior BBN pura (deuterio)
-T_cmb = 2.72548                                  # Temperatura CMB observada [K]
-Neff = 3.044                                     # 3.044 neutrinos relativistas
+    z_list, val_list, tipo_list = [], [], []
+    with open(ARCHIVO_MEAN, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            z_list.append(float(parts[0]))
+            val_list.append(float(parts[1]))
+            tipo_list.append(parts[2])
 
-Omega_gamma = (2.469e-5) / (h ** 2)
-Omega_r = Omega_gamma * (1.0 + 0.2271073 * Neff) # 8.851e-5
-Omega_m = 1.0 - Omega_L - Omega_r                # 0.319000
-omch2 = Omega_m * (h ** 2) - ombh2               # Densidad física CDM
+    cov = np.loadtxt(ARCHIVO_COV)
+    inv_cov = np.linalg.inv(cov)
+    return np.array(z_list), np.array(val_list), tipo_list, cov, inv_cov
 
-# 2. Configuración y ejecución de CAMB (recombinación estándar + neutrinos relativistas)
-pars = camb.CAMBparams()
-pars.set_cosmology(
-    H0=H0,
-    ombh2=ombh2,
-    omch2=omch2,
-    mnu=0.0,
-    omk=0.0,
-    TCMB=T_cmb,
-    nnu=Neff,
-    num_massive_neutrinos=0
-)
-pars.Recomb.recombination_model = 'RECFAST'
-results = camb.get_background(pars)
-r_d = results.get_derived_params()['rdrag']      # 145.16 Mpc
 
-# 3. Construcción del vector teórico de 13 componentes en el orden exacto de DESI DR2
-c_kms = 299792.458
-z_bgs = 0.295
-DM_bgs = results.comoving_radial_distance(z_bgs)
-DH_bgs = c_kms / results.hubble_parameter(z_bgs)
-DV_bgs = (z_bgs * (DM_bgs ** 2) * DH_bgs) ** (1.0 / 3.0)
+# 2. Evaluación exacta en CAMB (RECFAST) para cada modelo cosmológico
+def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, inv_cov):
+    pars = camb.CAMBparams()
+    pars.set_cosmology(
+        H0=H0,
+        ombh2=ombh2,
+        omch2=omch2,
+        mnu=mnu,
+        omk=0.0,
+        tau=0.0544
+    )
+    pars.Recomb.recombination_model = "RECFAST"
+    pars.InitPower.set_params(As=2.1e-9, ns=0.9649)
+    pars.set_matter_power(redshifts=[0.0], kmax=2.0)
 
-v_TDE = [DV_bgs / r_d]
-for z in [0.510, 0.706, 0.934, 1.321, 1.484]:
-    DM_z = results.comoving_radial_distance(z)
-    DH_z = c_kms / results.hubble_parameter(z)
-    v_TDE.extend([DM_z / r_d, DH_z / r_d])
+    results = camb.get_results(pars)
+    derived = results.get_derived_params()
+    rd = derived["rdrag"]  # Horizonte sonoro en el arrastre bariónico [Mpc]
+    c_kms = 299792.458
 
-# Lyman-alpha (z = 2.330): orden oficial DESI DR2 (1.o D_H/r_d, 2.o D_M/r_d)
-z_lya = 2.330
-DH_lya = c_kms / results.hubble_parameter(z_lya)
-DM_lya = results.comoving_radial_distance(z_lya)
-v_TDE.extend([DH_lya / r_d, DM_lya / r_d])
-v_TDE = np.array(v_TDE)
+    pred = np.zeros_like(obs_arr)
+    for i, (z, tipo) in enumerate(zip(z_arr, tipos)):
+        DM = results.comoving_radial_distance(z)
+        Hz = results.hubble_parameter(z)
+        DH = c_kms / Hz
+        DV = (z * (DM ** 2) * DH) ** (1.0 / 3.0)
 
-# 4. Descarga automática (si no existen localmente) y carga activa de datos DESI DR2
-base_url = "https://raw.githubusercontent.com/CobayaSampler/bao_data/master/desi_bao_dr2/"
+        if tipo == "DV_over_rs":
+            pred[i] = DV / rd
+        elif tipo == "DM_over_rs":
+            pred[i] = DM / rd
+        elif tipo == "DH_over_rs":
+            pred[i] = DH / rd
+        else:
+            raise ValueError(f"Tipo de observable DESI desconocido: {tipo}")
 
-mean_file = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
-cov_file = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
+    diff = obs_arr - pred
+    chi2 = float(diff.T @ inv_cov @ diff)
 
-for fname in (mean_file, cov_file):
-    if not os.path.exists(fname):
-        urllib.request.urlretrieve(base_url + fname, fname)
+    h = H0 / 100.0
+    Omega_m = (ombh2 + omch2 + (mnu / 93.14)) / (h ** 2)
+    Omega_L = 1.0 - Omega_m - results.omega_de * 0.0 - (4.18343e-5 / (h ** 2))
 
-v_obs = np.loadtxt(mean_file, usecols=1)
-C_cov = np.loadtxt(cov_file)
+    return {
+        "nombre": nombre,
+        "H0": H0,
+        "ombh2": ombh2,
+        "mnu": mnu,
+        "Omega_m": Omega_m,
+        "rd": rd,
+        "chi2": chi2,
+        "pred": pred,
+        "diff": diff
+    }
 
-# 5. Evaluación activa del chi^2 con matriz de covarianza completa
-diff = v_obs - v_TDE
-chi2_TDE = float(diff @ np.linalg.solve(C_cov, diff))
 
-print("=== RESULTADOS EJECUCIÓN ÚNICA TDE - DESI DR2 (CAMB) ===")
-print(f"H0 = {H0:.3f} km/s/Mpc | Omega_L = {Omega_L:.5f} | Omega_m = {Omega_m:.5f} | Omega_r = {Omega_r:.3e}")
-print(f"Horizonte sonoro r_d = {r_d:.2f} Mpc")
-print("Vector v_TDE (13 obs):", np.round(v_TDE, 4).tolist())
-print(f"chi^2_BAO (13 observables DESI DR2) = {chi2_TDE:.2f}")
+def main():
+    z_arr, obs_arr, tipos, cov, inv_cov = obtener_datos_desi_dr2()
+    print("=" * 84)
+    print("CONTRASTE BAO DESI DR2 (13 OBSERVABLES) — CAMB (RECFAST)")
+    print(f"Vector de medias: {ARCHIVO_MEAN} (N = {len(obs_arr)})")
+    print(f"Matriz covarianza: {ARCHIVO_COV} ({cov.shape[0]}x{cov.shape[1]})")
+    print("=" * 84)
+
+    # Configuración 1: TDE (fijada a priori en n_t,0 = 28.509830, H0 = 68.686, Omega_m = 0.31900, mnu = 0)
+    H0_tde = 68.686
+    h_tde = H0_tde / 100.0
+    ombh2_tde = 0.02220
+    omch2_tde = 0.31900 * (h_tde ** 2) - ombh2_tde  # = 0.128297
+
+    modelos = [
+        ("1. TDE (Fijada a priori)", H0_tde, ombh2_tde, omch2_tde, 0.00),
+        ("2a. ΛCDM DESI+BBN (Centrales pub.)", 68.510, 0.02218, 0.11730, 0.06),
+        ("2b. ΛCDM DESI+BBN (Mínimo continuo)", 68.530, 0.02218, 0.11710, 0.06),
+        ("3. ΛCDM Planck 2018 (Fijado CMB)", 67.360, 0.02237, 0.12000, 0.06),
+    ]
+
+    resultados = []
+    for nombre, H0, ombh2, omch2, mnu in modelos:
+        res = evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, inv_cov)
+        resultados.append(res)
+
+    print(f"{'Modelo':<36} | {'H0':>7} | {'Ωb h²':>7} | {'Σmν [eV]':>8} | {'Ωm':>7} | {'r_d [Mpc]':>9} | {'χ²_BAO':>7}")
+    print("-" * 84)
+    for r in resultados:
+        print(f"{r['nombre']:<36} | {r['H0']:>7.3f} | {r['ombh2']:>7.5f} | {r['mnu']:>8.2f} | {r['Omega_m']:>7.5f} | {r['rd']:>9.2f} | {r['chi2']:>7.2f}")
+
+    print("\nDetalle punto a punto para la TDE (13 observables DESI DR2):")
+    print(f"{'z_eff':>7} | {'Observable':<12} | {'DESI DR2':>10} | {'TDE (CAMB)':>10} | {'Residuo':>10}")
+    print("-" * 60)
+    r_tde = resultados[0]
+    for z, t, o, p, d in zip(z_arr, tipos, obs_arr, r_tde["pred"], r_tde["diff"]):
+        print(f"{z:>7.3f} | {t:<12} | {o:>10.4f} | {p:>10.4f} | {d:>+10.4f}")
+    print("=" * 84)
+
+
+if __name__ == "__main__":
+    main()
