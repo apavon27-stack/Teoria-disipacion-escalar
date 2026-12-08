@@ -8,12 +8,14 @@ Archivos oficiales DESI DR2 utilizados (CobayaSampler/bao_data -> desi_bao_dr2):
   - Vector de medias (13 observables BAO): desi_gaussian_bao_ALL_GCcomb_mean.txt
   - Matriz de covarianza (13x13):         desi_gaussian_bao_ALL_GCcomb_cov.txt
 
-Nota técnica sobre T_CMB en CAMB:
-  En todas las filas evaluadas en CAMB se mantiene explícita la temperatura
-  radiativa de entrada predeterminada TCMB = 2.7255 K para el cálculo del
-  horizonte sonoro r_d. En la fila 1b («Sensibilidad a la calibración con Fixsen»),
-  el anclaje en T_Fixsen = 2.72548 K fija el exponente n_{t,0} = 28.511433,
-  determinando H0 = 68.146 km/s/Mpc y Omega_m = 0.31899.
+Nota sobre calibración vs. temperatura de entrada de CAMB:
+  - Fila 1a (Configuración adoptada): n_{t,0} = 28.509830 seleccionado manualmente dentro de la
+    tolerancia térmica del 0.40 % -> T_CMB(TDE) = 2.73626 K (+0.396 % sobre T_Fixsen = 2.72548 K),
+    H0 = 68.686 km/s/Mpc, Omega_m = 0.31900, Sigma m_nu = 0 eV.
+  - Fila 1b (Sensibilidad a la calibración con Fixsen): anclaje en T_Fixsen = 2.72548 K ->
+    n_{t,0} = 28.511433, H0 = 68.146 km/s/Mpc, Omega_m = 0.31899, Sigma m_nu = 0 eV.
+  - En todas las filas evaluadas en CAMB (1a, 1b, 2a, 2b y 3), se mantiene explícita la
+    temperatura radiativa de entrada predeterminada TCMB = 2.7255 K para el cálculo de r_d.
 """
 
 import os
@@ -21,16 +23,17 @@ import urllib.request
 import numpy as np
 import camb
 
-BASE_URL = "https://githubusercontent.com"
+REPO_RAW_BASE = "https://githubusercontent.com"
 ARCHIVO_MEAN = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
 ARCHIVO_COV = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
-TCMB_CAMB = 2.7255  # Temperatura de entrada predeterminada en CAMB [K]
+TCMB_CAMB = 2.7255  # Temperatura radiativa de entrada predeterminada en CAMB [K]
 
 
 def obtener_datos_desi_dr2():
     for fname in (ARCHIVO_MEAN, ARCHIVO_COV):
         if not os.path.exists(fname):
-            urllib.request.urlretrieve(BASE_URL + fname, fname)
+            url = f"{REPO_RAW_BASE}/{fname}"
+            urllib.request.urlretrieve(url, fname)
 
     z_list, val_list, tipo_list = [], [], []
     with open(ARCHIVO_MEAN, "r", encoding="utf-8") as f:
@@ -89,6 +92,8 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
 
     h = H0 / 100.0
     Omega_m = (ombh2 + omch2 + (mnu / 93.14)) / (h ** 2)
+    Omega_r = 4.18343e-5 / (h ** 2)
+    Omega_L = 1.0 - Omega_m - Omega_r
 
     return {
         "nombre": nombre,
@@ -96,6 +101,7 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
         "ombh2": ombh2,
         "mnu": mnu,
         "Omega_m": Omega_m,
+        "Omega_L": Omega_L,
         "rd": rd,
         "chi2": chi2,
         "pred": pred,
@@ -113,10 +119,10 @@ def imprimir_detalle_tde(titulo, z_arr, tipos, obs_arr, res):
 
 def main():
     z_arr, obs_arr, tipos, cov, inv_cov = obtener_datos_desi_dr2()
-    print("=" * 94)
+    print("=" * 102)
     print(f"CONTRASTE BAO DESI DR2 (N = {len(obs_arr)}) — CAMB {camb.__version__} (RECFAST, TCMB = {TCMB_CAMB} K)")
     print(f"Vector de medias: {ARCHIVO_MEAN} | Matriz de covarianza: {ARCHIVO_COV} ({cov.shape[0]}x{cov.shape[1]})")
-    print("=" * 94)
+    print("=" * 102)
 
     # 1a. Configuración TDE adoptada (n_t,0 = 28.509830 -> H0 = 68.686, Omega_m = 0.31900, mnu = 0)
     H0_tde = 68.686
@@ -140,14 +146,17 @@ def main():
         res = evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, inv_cov)
         resultados.append(res)
 
-    print(f"{'Modelo':<42} | {'H0':>7} | {'Ωb h²':>7} | {'Σmν':>5} | {'Ωm':>7} | {'r_d [Mpc]':>9} | {'χ²_BAO':>7}")
-    print("-" * 94)
+    print(f"{'Modelo':<42} | {'H0':>7} | {'Ωb h²':>7} | {'Σmν':>5} | {'Ωm':>7} | {'ΩΛ':>7} | {'r_d [Mpc]':>9} | {'χ²_BAO':>7}")
+    print("-" * 102)
     for r in resultados:
-        print(f"{r['nombre']:<42} | {r['H0']:>7.3f} | {r['ombh2']:>7.5f} | {r['mnu']:>5.2f} | {r['Omega_m']:>7.5f} | {r['rd']:>9.2f} | {r['chi2']:>7.2f}")
+        print(f"{r['nombre']:<42} | {r['H0']:>7.3f} | {r['ombh2']:>7.5f} | {r['mnu']:>5.2f} | {r['Omega_m']:>7.5f} | {r['Omega_L']:>7.5f} | {r['rd']:>9.2f} | {r['chi2']:>7.2f}")
+
+    delta_chi2 = resultados[1]["chi2"] - resultados[0]["chi2"]
+    print(f"\nDiferencia exacta antes de redondear (1b - 1a): Δχ² = {delta_chi2:.2f}")
 
     imprimir_detalle_tde("Detalle 1a — TDE (Configuración adoptada)", z_arr, tipos, obs_arr, resultados[0])
     imprimir_detalle_tde("Detalle 1b — TDE (Sensibilidad a la calibración con Fixsen)", z_arr, tipos, obs_arr, resultados[1])
-    print("=" * 94)
+    print("=" * 102)
 
 
 if __name__ == "__main__":
