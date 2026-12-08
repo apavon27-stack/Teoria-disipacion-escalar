@@ -23,7 +23,7 @@ import urllib.request
 import numpy as np
 import camb
 
-REPO_RAW_BASE = "https://githubusercontent.com"
+REPO_RAW_BASE = "https://raw.githubusercontent.com/CobayaSampler/bao_data/v2.6/desi_bao_dr2"
 ARCHIVO_MEAN = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
 ARCHIVO_COV = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
 TCMB_CAMB = 2.7255  # Temperatura radiativa de entrada predeterminada en CAMB [K]
