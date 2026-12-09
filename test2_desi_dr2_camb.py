@@ -13,7 +13,7 @@ Nota sobre calibración vs. temperatura de entrada de CAMB:
     tolerancia térmica del 0.40 % -> T_CMB(TDE) = 2.73626 K (+0.396 % sobre T_Fixsen = 2.72548 K),
     H0 = 68.686 km/s/Mpc, Omega_m = 0.31900, Sigma m_nu = 0 eV.
   - Fila 1b (Sensibilidad a la calibración con Fixsen): anclaje en T_Fixsen = 2.72548 K ->
-    n_{t,0} = 28.511433, H0 = 68.146 km/s/Mpc, Omega_m = 0.31899, Sigma m_nu = 0 eV.
+    n_{t,0} = 28.511434, H0 = 68.146 km/s/Mpc, Omega_m = 0.31899, Sigma m_nu = 0 eV.
   - En todas las filas evaluadas en CAMB (1a, 1b, 2a, 2b y 3), se mantiene explícita la
     temperatura radiativa de entrada predeterminada TCMB = 2.7255 K para el cálculo de r_d.
 """
@@ -92,8 +92,7 @@ def evaluar_modelo_camb(nombre, H0, ombh2, omch2, mnu, z_arr, obs_arr, tipos, in
 
     h = H0 / 100.0
     Omega_m = (ombh2 + omch2 + (mnu / 93.14)) / (h ** 2)
-    Omega_r = 4.18343e-5 / (h ** 2)
-    Omega_L = 1.0 - Omega_m - Omega_r
+    Omega_L = float(results.omega_de)
 
     return {
         "nombre": nombre,
@@ -129,15 +128,15 @@ def main():
     ombh2_tde = 0.02220
     omch2_tde = 0.31900 * ((H0_tde / 100.0) ** 2) - ombh2_tde
 
-    # 1b. Sensibilidad a la calibración con Fixsen (n_t,0 = 28.511433 -> H0 = 68.146, Omega_m = 0.31899, mnu = 0)
+    # 1b. Sensibilidad a la calibración con Fixsen (n_t,0 = 28.511434 -> H0 = 68.146, Omega_m = 0.31899, mnu = 0)
     H0_tde_fixsen = 68.146
-    omch2_tde_fixsen = 0.31899 * ((H0_tde_fixsen / 100.0) ** 2) - ombh2_tde
+    omch2_tde_fixsen = 0.31899 * ((H0_tde_fixsen / 100.0) ** 2) - ombh2_tde # = 0.12593504 
 
     modelos = [
         ("1a. TDE (Configuración adoptada)", H0_tde, ombh2_tde, omch2_tde, 0.00),
         ("1b. TDE (Sensibilidad calibración Fixsen)", H0_tde_fixsen, ombh2_tde, omch2_tde_fixsen, 0.00),
-        ("2a. ΛCDM DESI+BBN (Centrales publicados)", 68.510, 0.02218, 0.11730, 0.06),
-        ("2b. ΛCDM DESI+BBN (Punto de referencia)", 68.530, 0.02218, 0.11710, 0.06),
+        ("2a. ΛCDM (punto de referencia DESI DR2 + BBN, 1)", 68.510, 0.02218, 0.11730, 0.06),
+        ("2b. ΛCDM (Punto de referencia DESI DR2 + BBN, 2)", 68.530, 0.02218, 0.11710, 0.06),
         ("3.  ΛCDM Planck 2018 (Fijado desde CMB)", 67.360, 0.02237, 0.12000, 0.06),
     ]
 
