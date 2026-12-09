@@ -2150,3 +2150,12 @@ window.addEventListener('load', function() { recalcularCorrespondencia(false); }
         async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
+
+## Validación Cosmológica Reproducible (DESI DR2 BAO)
+
+El repositorio incluye los scripts oficiales de verificación estadística contra los $N = 13$ observables BAO de **DESI DR2** (`CobayaSampler/bao_data/v2.6/desi_bao_dr2`), manteniendo estrictamente **$k = 0$ parámetros libres** una vez anclado $n_{t,0} = 28.509830$:
+
+* **`test2_desi_dr2_camb.py` (Test 2 — Línea Base CAMB 2.0.5):** Calcula el horizonte sonoro de arrastre desde primeros principios de recombinación ($r_d = 145.16\text{ Mpc}$) y contrasta la parametrización TDE sobre fondo $\Lambda\text{CDM}$ plano ($\chi^2_{\text{BAO}} = 16.65$) frente a $\Lambda\text{CDM}$ Planck 2018 ($\chi^2_{\text{BAO}} = 29.84$) y $\Lambda\text{CDM}$ ajustado a DESI+BBN ($k = 2$, $\chi^2_{\text{BAO}} = 10.29$).
+* **`test3_tde_dinamica_desi_dr2.py` (Test 3 — Dinámica Propia $H_{\text{TDE}}(z)$):** Script autocontenido (con el vector de medias y la matriz de covarianza $13 \times 13$ de DESI DR2 embebidos) que integra directamente la ecuación autoconsistente de disipación entrópica:
+  $$E_{\text{TDE}}^2(z) = \Omega_{r,0}(1+z)^4 + \Omega_{m,0}(1+z)^3 + \frac{\ln\!\bigl(n_{t,0} - \ln E_{\text{TDE}}(z)/\ln\alpha^{-1}\bigr)}{\ln\alpha^{-1}}$$
+  Arroja **$\chi^2_{\text{BAO}} = 16.42$** ($\chi^2/\text{dof} = 1.26$, $k = 0$) bajo el horizonte sonoro invariante $r_d = 145.16\text{ Mpc}$.
