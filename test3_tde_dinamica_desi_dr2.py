@@ -29,7 +29,7 @@ RD_CAMB = 145.16                                    # Mpc (CAMB/RECFAST Test 2, 
 
 BASE_URL = (
     "https://raw."
-    "githubusercontent.com/"
+    "https://githubusercontent.com"
     "CobayaSampler/bao_data/v2.6/desi_bao_dr2/"
 )
 MEAN_FILE = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
@@ -117,6 +117,7 @@ def ejecutar_test3():
     print(f" chi^2_BAO Test 3 (Dinámica H_TDE, r_d = 145.16 Mpc): {chi2_tde:.4f} (Delta chi^2 = {chi2_tde - chi2_lcdm:+.4f})")
     print(f" Verificación integral r_d (z_d = 1059.94): r_d(TDE) = {rd_int_tde:.6f} Mpc vs r_d(LCDM) = {rd_int_lcdm:.6f} Mpc")
     print("=" * 92)
+
     print("\n" + "=" * 88)
     print(" TABLA EXPORTADA H_TDE(z) vs H_LCDM(z) (CALIBRACIÓN 1a, k = 0)")
     print("=" * 88)
