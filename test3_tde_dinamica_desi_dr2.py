@@ -84,8 +84,8 @@ def D_V(z, model="TDE"):
     dh = D_H(z, model)
     return (z * (dm ** 2) * dh) ** (1.0 / 3.0)
 
-def verificar_arrastre_barionico(z_d=1059.94, tau_reio=0.054):
-    """Evalúa r_d y acota Delta z_d mediante tau_d = int sigma_T n_e c / (R(z)(1+z)H(z)) dz."""
+def evaluar_integral_rd(z_d=1059.94):
+    """Evalúa r_d = int_{z_d}^{inf} c_s(z)/H(z) dz a z_d fijo comparando H_TDE vs H_LCDM."""
     R0 = (3.0 * OMEGA_B) / (4.0 * OMEGA_G)
     def integrando_rd(z, model):
         c_s = C_KM_S / np.sqrt(3.0 * (1.0 + R0 / (1.0 + z)))
@@ -93,22 +93,13 @@ def verificar_arrastre_barionico(z_d=1059.94, tau_reio=0.054):
 
     rd_tde, _ = quad(lambda z: integrando_rd(z, "TDE"), z_d, 1e7, epsabs=1e-10, epsrel=1e-10)
     rd_lcdm, _ = quad(lambda z: integrando_rd(z, "LCDM"), z_d, 1e7, epsabs=1e-10, epsrel=1e-10)
-
-    # Cota sobre Delta z_d incluyendo factor 1/R(z) = (1+z)/R0 y escala RECFAST dz_ion ~ 80
-    delta_H_max_tardio = max(abs(E_TDE(z) / E_LCDM(z) - 1.0) for z in np.linspace(0.0, 10.0, 200))
-    delta_H_prim = abs(E_TDE(z_d) / E_LCDM(z_d) - 1.0)
-    dtau_d_reio = tau_reio / R0
-    dz_d_cota = 80.0 * (dtau_d_reio * delta_H_max_tardio + delta_H_prim)
-
-    cs_zd = C_KM_S / np.sqrt(3.0 * (1.0 + R0 / (1.0 + z_d)))
-    drd_cota = abs(rd_tde - rd_lcdm) + (cs_zd / (H0 * E_LCDM(z_d))) * dz_d_cota
-    return rd_tde, rd_lcdm, dz_d_cota, drd_cota
+    return rd_tde, rd_lcdm
 
 def ejecutar_test3():
     z_arr, mean_arr, obs_types, cov_mat = cargar_datos_desi_dr2()
     sigma_diag = np.sqrt(np.diag(cov_mat))
     cierre_res = (OMEGA_R + OMEGA_M + OMEGA_L0) - 1.0
-    rd_tde, rd_lcdm, dz_d_cota, drd_cota = verificar_arrastre_barionico()
+    rd_tde, rd_lcdm = evaluar_integral_rd()
 
     print("=" * 94)
     print(" 1. NORMALIZACIÓN EXACTA EN z=0, ARCHIVOS BAO (v2.6) Y COTA DE ARRASTRE BARIÓNICO")
@@ -117,7 +108,7 @@ def ejecutar_test3():
     print(f" Cierre z=0: (Omega_R0 + Omega_M0 + Omega_L0) - 1 = {cierre_res:.3e} | H_TDE(0) = {H0 * E_TDE(0.0):.8f}")
     print(f" {MEAN_FILE} | SHA256: {sha256_archivo(MEAN_FILE)}")
     print(f" {COV_FILE}  | SHA256: {sha256_archivo(COV_FILE)}")
-    print(f" Cota arrastre (con 1/R(z)): |Delta z_d| < {dz_d_cota:.2e} => |Delta r_d| < {drd_cota:.2e} Mpc")
+    print(f" Integral r_d (z_d = 1059.94 fijo): r_d(TDE) = {rd_tde:.8f} Mpc vs r_d(LCDM) = {rd_lcdm:.8f} Mpc"
 
     print("\n" + "=" * 94)
     print(" 2. TABLA DEFINITIVA DE EXPANSIÓN: H_TDE(z) vs H_LCDM(z) (CALIBRACIÓN 1a, k = 0)")
