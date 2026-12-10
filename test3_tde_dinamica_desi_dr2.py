@@ -27,7 +27,11 @@ OMEGA_R = OMEGA_G * (1.0 + 0.2271 * N_EFF)          # 8.851e-5
 OMEGA_M = 1.0 - OMEGA_L0 - OMEGA_R                  # 0.319000
 RD_CAMB = 145.16                                    # Mpc (CAMB/RECFAST Test 2, 1a)
 
-BASE_URL = "https://githubusercontent.com"
+BASE_URL = (
+    "https://raw."
+    "githubusercontent.com/"
+    "CobayaSampler/bao_data/v2.6/desi_bao_dr2/"
+)
 MEAN_FILE = "desi_gaussian_bao_ALL_GCcomb_mean.txt"
 COV_FILE = "desi_gaussian_bao_ALL_GCcomb_cov.txt"
 
@@ -113,6 +117,20 @@ def ejecutar_test3():
     print(f" chi^2_BAO Test 3 (Dinámica H_TDE, r_d = 145.16 Mpc): {chi2_tde:.4f} (Delta chi^2 = {chi2_tde - chi2_lcdm:+.4f})")
     print(f" Verificación integral r_d (z_d = 1059.94): r_d(TDE) = {rd_int_tde:.6f} Mpc vs r_d(LCDM) = {rd_int_lcdm:.6f} Mpc")
     print("=" * 92)
+    print("\n" + "=" * 88)
+    print(" TABLA EXPORTADA H_TDE(z) vs H_LCDM(z) (CALIBRACIÓN 1a, k = 0)")
+    print("=" * 88)
+    print(f" {'z':>8} | {'n_t(z)':>10} | {'H_TDE(z)':>14} | {'H_LCDM(z)':>14} | {'Delta H/H (%)':>14}")
+    print("-" * 88)
+    for z in [0.000, 0.295, 0.510, 0.622, 0.706, 0.934, 1.321, 1.484, 2.330, 1059.94, 1100.00]:
+        et = E_TDE(z)
+        el = E_LCDM(z)
+        ht = H0 * et
+        hl = H0 * el
+        nt_z = NT0 - np.log(et) / LN_ALPHA_INV
+        rel = ((ht - hl) / hl) * 100.0
+        print(f" {z:8.3f} | {nt_z:10.6f} | {ht:14.4f} | {hl:14.4f} | {rel:+13.4e}%")
+    print("=" * 88)
 
 if __name__ == "__main__":
     ejecutar_test3()
