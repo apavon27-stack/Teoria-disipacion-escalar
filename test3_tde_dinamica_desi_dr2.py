@@ -108,7 +108,7 @@ def ejecutar_test3():
     print(f" Cierre z=0: (Omega_R0 + Omega_M0 + Omega_L0) - 1 = {cierre_res:.3e} | H_TDE(0) = {H0 * E_TDE(0.0):.8f}")
     print(f" {MEAN_FILE} | SHA256: {sha256_archivo(MEAN_FILE)}")
     print(f" {COV_FILE}  | SHA256: {sha256_archivo(COV_FILE)}")
-    print(f" Integral r_d (z_d = 1059.94 fijo): r_d(TDE) = {rd_tde:.8f} Mpc vs r_d(LCDM) = {rd_lcdm:.8f} Mpc"
+    print(f" Integral r_d (z_d = 1059.94 fijo): r_d(TDE) = {rd_tde:.8f} Mpc vs r_d(LCDM) = {rd_lcdm:.8f} Mpc")
 
     print("\n" + "=" * 94)
     print(" 2. TABLA DEFINITIVA DE EXPANSIÓN: H_TDE(z) vs H_LCDM(z) (CALIBRACIÓN 1a, k = 0)")
