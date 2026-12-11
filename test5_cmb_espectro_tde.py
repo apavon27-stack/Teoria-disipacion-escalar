@@ -1,16 +1,15 @@
+import sys
+import platform
 import numpy as np
 import camb
-from camb import model
 from camb.dark_energy import DarkEnergyPPF
 
 # ==============================================================================
-# TEST 5 — ESPECTRO ANGULAR DEL CMB (TT, TE, EE, phi-phi) EN LA TDE
-# Implementa perturbaciones lineales mediante DarkEnergyPPF (c_s^2 = 1)
-# bajo la calibración cerrada 1a (k = 0 parámetros de fondo adicionales)
+# TEST 5 — ESPECTROS ANGULARES DEL CMB (TT, TE, EE, phi-phi)
+# Fondo cosmológico TDE (calibración 1a, k = 0) con cierre perturbativo PPF
 # Autor: Alejandro Pavón (2026) | Licencia MIT
 # ==============================================================================
 
-# 1. Constantes físicas y calibración cerrada 1a (k = 0)
 ALPHA_INV = 137.035999
 LN_ALPHA_INV = np.log(ALPHA_INV)
 T_P = 5.391247e-44
@@ -22,14 +21,16 @@ h = H0 / 100.0
 OMEGA_L0 = np.log(NT0) / LN_ALPHA_INV               # 0.680911185124
 T_CMB = 2.72548
 N_EFF = 3.044
-OMEGA_G = 2.469e-5 * ((T_CMB / 2.7255) ** 4) / (h ** 2)
-OMEGA_R = OMEGA_G * (1.0 + 0.2271 * N_EFF)          # 8.85096814e-5
-
-# Cierre analítico exacto por planitud (Omega_k = 0)
-OMEGA_M = 1.0 - OMEGA_L0 - OMEGA_R                  # 0.319000305195
 OMEGA_B_H2 = 0.02220
 OMEGA_B = OMEGA_B_H2 / (h ** 2)
-OMEGA_C = OMEGA_M - OMEGA_B                         # Remanentes M_s (materia oscura)
+
+# Obtener Omega_r exacto de CAMB (incluye constantes CODATA y neutrinos) para cierre consistente
+_pars_ref = camb.CAMBparams()
+_pars_ref.set_cosmology(H0=H0, ombh2=OMEGA_B_H2, omch2=0.12, mnu=0.0, omk=0.0, TCMB=T_CMB, nnu=N_EFF)
+_bg_ref = camb.get_background(_pars_ref)
+OMEGA_R = _bg_ref.get_Omega("photon", 0.0) + _bg_ref.get_Omega("neutrino", 0.0)
+OMEGA_M = 1.0 - OMEGA_L0 - OMEGA_R                  # Cierre analítico exacto Omega_k = 0
+OMEGA_C = OMEGA_M - OMEGA_B
 OMEGA_C_H2 = OMEGA_C * (h ** 2)
 
 # Parámetros primordiales estándar (Planck 2018) para condiciones iniciales adiabáticas
@@ -48,7 +49,10 @@ def E_TDE(z):
         E = np.sqrt(OMEGA_R * (1.0 + z)**4 + OMEGA_M * (1.0 + z)**3 + omega_L_z)
     return E
 
-def construir_tabla_w_eff(n_pts=4000):
+def E_LCDM(z):
+    return np.sqrt(OMEGA_R * (1.0 + z)**4 + OMEGA_M * (1.0 + z)**3 + OMEGA_L0)
+
+def construir_tabla_w_eff(n_pts=5000):
     """Calcula w_eff(a) = -1 - (1/3) d ln Omega_L(a) / d ln a para DarkEnergyPPF."""
     a_grid = np.logspace(-6, 0, n_pts)
     z_grid = (1.0 / a_grid) - 1.0
@@ -84,7 +88,7 @@ def configurar_camb(usar_tde=True, lmax=2500):
         a_grid, w_eff_arr = construir_tabla_w_eff()
         de = DarkEnergyPPF()
         de.set_w_a_table(a_grid, w_eff_arr)
-        de.cs2_0 = 1.0  # Suavizado causal c_s^2 = 1
+        de.cs2 = 1.0  # Cierre perturbativo PPF con velocidad del sonido causal c_s^2 = 1
         pars.DarkEnergy = de
     else:
         pars.DarkEnergy.set_params(w=-1.0)
@@ -92,14 +96,16 @@ def configurar_camb(usar_tde=True, lmax=2500):
     return pars
 
 def ejecutar_test5():
-    print("=" * 92)
-    print(" TEST 5: ESPECTRO ANGULAR DEL CMB (TT, TE, EE, phi-phi) — TDE (PPF) vs LCDM (1a)")
-    print("=" * 92)
-    print(f" Calibración 1a: H0 = {H0:.6f} | ombh2 = {OMEGA_B_H2:.5f} | omch2 = {OMEGA_C_H2:.6f}")
+    print("=" * 102)
+    print(" TEST 5: ESPECTROS ANGULARES DEL CMB (TT, TE, EE, phi-phi)")
+    print(" Fondo cosmológico TDE (calibración 1a, k = 0) con cierre perturbativo PPF (c_s^2 = 1)")
+    print("=" * 102)
+    print(f" Entorno: Python {sys.version.split()[0]} ({platform.system()}) | NumPy {np.__version__} | CAMB {camb.__version__}")
+    print(f" Cierre exacto z=0: H0 = {H0:.8f} | Omega_L0 = {OMEGA_L0:.12f} | Omega_M0 = {OMEGA_M:.12f} | Omega_R0(CAMB) = {OMEGA_R:.12e}")
 
     a_grid, w_grid = construir_tabla_w_eff()
-    print(f" Ecuación de estado efectiva: w_eff(z=0) = {w_grid[-1]:.6f} | w_eff(z=1) = {np.interp(0.5, a_grid, w_grid):.6f}")
-    print("-" * 92)
+    print(f" Ecuación de estado efectiva TDE: w_eff(z=0) = {w_grid[-1]:.6f} | w_eff(z=1) = {np.interp(0.5, a_grid, w_grid):.6f}")
+    print("-" * 102)
 
     pars_lcdm = configurar_camb(usar_tde=False, lmax=2500)
     pars_tde = configurar_camb(usar_tde=True, lmax=2500)
@@ -107,45 +113,67 @@ def ejecutar_test5():
     res_lcdm = camb.get_results(pars_lcdm)
     res_tde = camb.get_results(pars_tde)
 
-    # Extraer D_l = l(l+1)C_l / (2*pi) en muK^2 (columnas: TT, EE, BB, TE)
+    # Verificación de H(z) analítico vs CAMB en z = 999
+    C_KM_S = 299792.458
+    H_ana_999_tde = H0 * E_TDE(999.0)
+    H_camb_999_tde = res_tde.h_of_z(999.0) * C_KM_S
+    H_ana_999_lcdm = H0 * E_LCDM(999.0)
+    H_camb_999_lcdm = res_lcdm.h_of_z(999.0) * C_KM_S
+    print(f" Verificación H(z=999) TDE : Analítico = {H_ana_999_tde:.4f} | CAMB = {H_camb_999_tde:.4f} | Rel = {(H_ana_999_tde - H_camb_999_tde)/H_camb_999_tde:+.4e}")
+    print(f" Verificación H(z=999) LCDM: Analítico = {H_ana_999_lcdm:.4f} | CAMB = {H_camb_999_lcdm:.4f} | Rel = {(H_ana_999_lcdm - H_camb_999_lcdm)/H_camb_999_lcdm:+.4e}")
+
+    der_lcdm = res_lcdm.get_derived_params()
+    der_tde = res_tde.get_derived_params()
+    print(f" r_drag CAMB : LCDM = {der_lcdm['rdrag']:.5f} Mpc | TDE = {der_tde['rdrag']:.5f} Mpc (coincidencia numérica)")
+    print(f" 100 theta_* : LCDM = {der_lcdm['thetastar']:.6f}     | TDE = {der_tde['thetastar']:.6f} (Rel = {(der_tde['thetastar']-der_lcdm['thetastar'])/der_lcdm['thetastar']:+.4e})")
+    print("-" * 102)
+
+    # Espectros CMB: D_l = l(l+1)C_l/(2*pi) en muK^2 [TT, EE, BB, TE]
     cls_lcdm = res_lcdm.get_cmb_power_spectra(pars_lcdm, CMB_unit="muK")["total"]
     cls_tde = res_tde.get_cmb_power_spectra(pars_tde, CMB_unit="muK")["total"]
 
-    # Parámetros derivados de CAMB (r_drag y theta_MC)
-    der_lcdm = res_lcdm.get_derived_params()
-    der_tde = res_tde.get_derived_params()
+    # Espectro de potencial de lente: D_l^{phi-phi} = [l(l+1)]^2 C_l^{phi-phi} / (2*pi) [adimensional, col 0]
+    lens_lcdm = res_lcdm.get_lens_potential_cls(lmax=2500, CMB_unit="muK")
+    lens_tde = res_tde.get_lens_potential_cls(lmax=2500, CMB_unit="muK")
 
-    print(f" r_drag CAMB : LCDM = {der_lcdm['rdrag']:.5f} Mpc | TDE = {der_tde['rdrag']:.5f} Mpc")
-    print(f" 100*theta_MC: LCDM = {der_lcdm['thetastar']:.6f}     | TDE = {der_tde['thetastar']:.6f}")
-    print("-" * 92)
-    print(f" {'Multipolo l':>11} | {'D_l^TT LCDM':>13} | {'D_l^TT TDE':>13} | {'Delta TT (%)':>13} | {'Delta EE (%)':>13}")
-    print("-" * 92)
+    # Aislar contribución de bajo multipolo (ISW tardío, l <= 30) vs espectro total
+    print(f" {'l':>5} | {'D_l^TT LCDM':>12} | {'D_l^TT TDE':>12} | {'Delta TT (%)':>13} | {'Delta TE (%)':>13} | {'Delta EE (%)':>13} | {'Delta phiphi (%)':>16}")
+    print("-" * 102)
 
-    multipolos = [2, 10, 30, 100, 220, 540, 815, 1100, 1500, 2000, 2500]
+    multipolos = [2, 5, 10, 20, 30, 100, 220, 540, 815, 1100, 1500, 2000, 2500]
     for l in multipolos:
-        tt_l, ee_l = cls_lcdm[l, 0], cls_lcdm[l, 1]
-        tt_t, ee_t = cls_tde[l, 0], cls_tde[l, 1]
-        d_tt = ((tt_t - tt_l) / tt_l) * 100.0
-        d_ee = ((ee_t - ee_l) / ee_l) * 100.0
-        print(f" {l:11d} | {tt_l:13.4f} | {tt_t:13.4f} | {d_tt:+12.4e}% | {d_ee:+12.4e}%")
+        tt_l, ee_l, te_l = cls_lcdm[l, 0], cls_lcdm[l, 1], cls_lcdm[l, 3]
+        tt_t, ee_t, te_t = cls_tde[l, 0], cls_tde[l, 1], cls_tde[l, 3]
+        pp_l, pp_t = lens_lcdm[l, 0], lens_tde[l, 0]
 
-    # Guardar tabla completa de espectros para inspección o gráficas
+        d_tt = ((tt_t - tt_l) / tt_l) * 100.0
+        d_te = ((te_t - te_l) / abs(te_l)) * 100.0 if te_l != 0 else 0.0
+        d_ee = ((ee_t - ee_l) / ee_l) * 100.0
+        d_pp = ((pp_t - pp_l) / pp_l) * 100.0
+        print(f" {l:5d} | {tt_l:12.4f} | {tt_t:12.4f} | {d_tt:+12.4e}% | {d_te:+12.4e}% | {d_ee:+12.4e}% | {d_pp:+15.4e}%")
+
+    # Exportar los 4 espectros completos (l = 2..2500) con normalización explícita
     ells = np.arange(2, 2501)
     salida = np.column_stack([
         ells,
         cls_lcdm[2:2501, 0], cls_tde[2:2501, 0],
         cls_lcdm[2:2501, 3], cls_tde[2:2501, 3],
         cls_lcdm[2:2501, 1], cls_tde[2:2501, 1],
+        lens_lcdm[2:2501, 0], lens_tde[2:2501, 0],
     ])
     np.savetxt(
-        "espectros_cmb_tde_vs_lcdm.txt",
+        "espectros_cmb_4_canales_tde_vs_lcdm.txt",
         salida,
-        header="l  TT_LCDM  TT_TDE  TE_LCDM  TE_TDE  EE_LCDM  EE_TDE (muK^2)",
-        fmt=["%d", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e"]
+        header=(
+            "Normalizacion: D_l^{TT,TE,EE} = l(l+1)C_l/(2*pi) [muK^2]; "
+            "D_l^{phiphi} = [l(l+1)]^2 C_l^{phiphi}/(2*pi) [adimensional]\n"
+            "l  TT_LCDM  TT_TDE  TE_LCDM  TE_TDE  EE_LCDM  EE_TDE  phiphi_LCDM  phiphi_TDE"
+        ),
+        fmt=["%d", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e"]
     )
-    print("-" * 92)
-    print(" Archivo completo exportado: espectros_cmb_tde_vs_lcdm.txt (l = 2..2500)")
-    print("=" * 92)
+    print("-" * 102)
+    print(" Exportado: espectros_cmb_4_canales_tde_vs_lcdm.txt (4 espectros: TT, TE, EE, phi-phi)")
+    print("=" * 102)
 
 if __name__ == "__main__":
     ejecutar_test5()
