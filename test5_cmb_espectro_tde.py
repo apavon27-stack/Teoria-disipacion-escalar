@@ -28,7 +28,7 @@ N_EFF = 3.044
 OMEGA_B_H2 = 0.02220
 OMEGA_B = OMEGA_B_H2 / (h ** 2)
 
-# Obtener Omega_r exacto de CAMB (incluye constantes CODATA y neutrinos) para cierre consistente
+# Obtener Omega_r exacto de CAMB (incluye constantes CODATA y neutrinos)
 _pars_ref = camb.CAMBparams()
 _pars_ref.set_cosmology(H0=H0, ombh2=OMEGA_B_H2, omch2=0.12, mnu=0.0, omk=0.0, TCMB=T_CMB, nnu=N_EFF)
 _bg_ref = camb.get_background(_pars_ref)
@@ -108,20 +108,21 @@ def sha256_si_existe(fname):
     return "Archivo no presente en directorio local"
 
 def ejecutar_test5():
-    print("=" * 116)
+    print("=" * 130)
     print(" TEST 5: ESPECTROS ANGULARES DEL CMB (TT, TE, EE, phi-phi)")
     print(" Comparación: Fondo Lambda-CDM vs. Fondo TDE (calibración 1a, k = 0) con cierre DarkEnergyPPF (c_s^2 = 1)")
-    print("=" * 116)
+    print("=" * 130)
     print(f" Entorno: Python {sys.version.split()[0]} ({platform.system()}) | NumPy {np.__version__} | CAMB {camb.__version__}")
     print(f" Cierre exacto z=0: H0 = {H0:.8f} | Omega_L0 = {OMEGA_L0:.12f} | Omega_M0 = {OMEGA_M:.12f} | Omega_R0(CAMB) = {OMEGA_R:.12e}")
     print(f" SHA256 covarianza Test 3 (desi_gaussian_bao_ALL_GCcomb_cov.txt): {sha256_si_existe('desi_gaussian_bao_ALL_GCcomb_cov.txt')}")
 
     a_grid, w_grid = construir_tabla_w_eff()
     print(f" Ecuación de estado efectiva TDE: w_eff(z=0) = {w_grid[-1]:.6f} | w_eff(z=1) = {np.interp(0.5, a_grid, w_grid):.6f}")
-    print("-" * 116)
 
     pars_lcdm = configurar_camb(usar_tde=False, lmax=2500)
     pars_tde = configurar_camb(usar_tde=True, lmax=2500)
+    print(f" Precisión CAMB: AccuracyBoost={pars_tde.Accuracy.AccuracyBoost}, lSampleBoost={pars_tde.Accuracy.lSampleBoost}, lAccuracyBoost={pars_tde.Accuracy.lAccuracyBoost}, lens_potential_accuracy=1, YHe(BBN)={pars_tde.YHe:.6f}")
+    print("-" * 130)
 
     res_lcdm = camb.get_results(pars_lcdm)
     res_tde = camb.get_results(pars_tde)
@@ -135,29 +136,31 @@ def ejecutar_test5():
 
     der_lcdm = res_lcdm.get_derived_params()
     der_tde = res_tde.get_derived_params()
-    print(f" r_drag CAMB     : LCDM = {der_lcdm['rdrag']:.5f} Mpc | TDE = {der_tde['rdrag']:.5f} Mpc (compatibles dentro de precisión numérica)")
+    print(f" z_drag CAMB     : LCDM = {der_lcdm['zdrag']:.6f}   | TDE = {der_tde['zdrag']:.6f}")
+    print(f" r_drag CAMB     : LCDM = {der_lcdm['rdrag']:.6f} Mpc | TDE = {der_tde['rdrag']:.6f} Mpc (coincidencia dentro de precisión numérica)")
     print(f" 100 x theta_*   : LCDM = {der_lcdm['thetastar']:.6f}     | TDE = {der_tde['thetastar']:.6f} (Rel = {(der_tde['thetastar']-der_lcdm['thetastar'])/der_lcdm['thetastar']:+.4e})")
-    print("-" * 116)
+    print("-" * 130)
 
     cls_lcdm = res_lcdm.get_cmb_power_spectra(pars_lcdm, CMB_unit="muK")["total"]
     cls_tde = res_tde.get_cmb_power_spectra(pars_tde, CMB_unit="muK")["total"]
     lens_lcdm = res_lcdm.get_lens_potential_cls(lmax=2500, CMB_unit="muK")
     lens_tde = res_tde.get_lens_potential_cls(lmax=2500, CMB_unit="muK")
 
-    print(f" {'l':>5} | {'D_l^TT LCDM':>11} | {'D_l^TT TDE':>11} | {'Delta TT (%)':>13} | {'Delta TE [uK^2]':>15} | {'Delta EE (%)':>13} | {'Delta phiphi (%)':>16}")
-    print("-" * 116)
+    print(f" {'l':>5} | {'D_l^TT LCDM':>11} | {'D_l^TT TDE':>11} | {'Delta TT (%)':>13} | {'Delta TE (%)':>13} | {'Delta TE [uK^2]':>15} | {'Delta EE (%)':>13} | {'Delta phiphi (%)':>16}")
+    print("-" * 130)
 
-    multipolos = [2, 5, 10, 20, 30, 100, 220, 540, 815, 1100, 1500, 2000, 2500]
+    multipolos = [2, 5, 10, 20, 30, 100, 220, 540, 815, 1100, 1486, 1500, 2000, 2500]
     for l in multipolos:
         tt_l, ee_l, te_l = cls_lcdm[l, 0], cls_lcdm[l, 1], cls_lcdm[l, 3]
         tt_t, ee_t, te_t = cls_tde[l, 0], cls_tde[l, 1], cls_tde[l, 3]
         pp_l, pp_t = lens_lcdm[l, 0], lens_tde[l, 0]
 
         d_tt = ((tt_t - tt_l) / tt_l) * 100.0
+        d_te_pct = ((te_t - te_l) / abs(te_l)) * 100.0 if te_l != 0 else 0.0
         d_te_abs = te_t - te_l
         d_ee = ((ee_t - ee_l) / ee_l) * 100.0
         d_pp = ((pp_t - pp_l) / pp_l) * 100.0
-        print(f" {l:5d} | {tt_l:11.4f} | {tt_t:11.4f} | {d_tt:+12.4e}% | {d_te_abs:+15.6f} | {d_ee:+12.4e}% | {d_pp:+15.4e}%")
+        print(f" {l:5d} | {tt_l:11.4f} | {tt_t:11.4f} | {d_tt:+12.4e}% | {d_te_pct:+12.4e}% | {d_te_abs:+15.6f} | {d_ee:+12.4e}% | {d_pp:+15.4e}%")
 
     ells = np.arange(2, 2501)
     salida = np.column_stack([
@@ -177,9 +180,9 @@ def ejecutar_test5():
         ),
         fmt=["%d", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e", "%.6e"]
     )
-    print("-" * 116)
+    print("-" * 130)
     print(" Exportado: espectros_cmb_4_canales_tde_vs_lcdm.txt (4 canales: TT, TE, EE, phi-phi | l = 2..2500)")
-    print("=" * 116)
+    print("=" * 130)
 
 if __name__ == "__main__":
     ejecutar_test5()
