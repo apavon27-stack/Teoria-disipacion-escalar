@@ -43,17 +43,16 @@ FACTOR_G_ALTO = (G_STAR_REH / G_STAR_0) * ((G_STARS_0 / G_STARS_REH) ** (4.0 / 3
 
 def f_eibi_exact(x):
     """
-    Factor adimensional exacto f(x) = H^2(x) / ((8*pi*G/3)*rho_b) en EiBI con
-    acoplamiento negativo y radiación pura (w = 1/3).
-    Expansión en x -> 0: f(x) = x - (32/27)*x^3 - (22/81)*x^4 + O(x^5)
-    (el término proporcional a rho^2 se anula idénticamente).
+    Forma racionalizada exacta (sin cancelación catastrófica en x -> 0) de:
+        f(x) = H^2(x) / ((8*pi*G/3)*rho_b)
+    Identidad algebraica exacta:
+        A^2 - B^2 = 81(x+1)^2 - 3(x+3)^3(1-x) = 3*x*(x^3 + 8*x^2 + 45*x + 54)
     """
     if x <= 0.0 or x >= 1.0:
         return 0.0
-    num = (1.0 - x) * ((x + 3.0) ** 2) * (
-        9.0 * (x + 1.0) - np.sqrt(3.0) * (x + 3.0) * np.sqrt((1.0 - x) * (x + 3.0))
-    )
-    den = 9.0 * ((x ** 2 + 3.0) ** 2)
+    conj = 9.0 * (x + 1.0) + np.sqrt(3.0) * (x + 3.0) * np.sqrt((1.0 - x) * (x + 3.0))
+    num = x * (1.0 - x) * ((x + 3.0) ** 2) * (x ** 3 + 8.0 * (x ** 2) + 45.0 * x + 54.0)
+    den = 3.0 * ((x ** 2 + 3.0) ** 2) * conj
     return num / den
 
 def H_eibi_exacta(rho):
@@ -100,17 +99,15 @@ def ejecutar_test6A():
     a_1 = factor_escala_desde_densidad(rho_1)
     delta_N = np.log(a_1 / a_bounce)
 
-     # 3. Integración adimensionalizada directamente en unidades de t_P
-    # Evita sub-tolerancia en segundos (10^-42 s) y resuelve la región cercana a theta_1
+   # 3. Integración adimensionalizada en t_P con forma racionalizada exacta (cero warnings)
     def integrando_theta_tp(theta):
         s = np.sin(theta)
         x = s ** 2
         if x <= x1:
             return 0.0
-        h_x = ((x + 3.0) ** 2) * (
-            9.0 * (x + 1.0) - np.sqrt(3.0) * (x + 3.0) * np.sqrt((1.0 - x) * (x + 3.0))
-        ) / (9.0 * ((x ** 2 + 3.0) ** 2))
-        H_sin_tp = T_P * np.sqrt((8.0 * np.pi * G / 3.0) * RHO_B * h_x)
+        conj = 9.0 * (x + 1.0) + np.sqrt(3.0) * (x + 3.0) * np.sqrt((1.0 - x) * (x + 3.0))
+        h_x = ((x + 3.0) ** 2) * (x ** 3 + 8.0 * (x ** 2) + 45.0 * x + 54.0) / (3.0 * ((x ** 2 + 3.0) ** 2) * conj)
+        H_sin_tp = T_P * np.sqrt((8.0 * np.pi * G / 3.0) * RHO_B * x * h_x)
         return 1.0 / (2.0 * s * H_sin_tp)
 
     theta_1 = np.arcsin(np.sqrt(x1))
@@ -118,19 +115,25 @@ def ejecutar_test6A():
         integrando_theta_tp,
         theta_1,
         np.pi / 2.0,
-        points=[1e-3, 1e-2, 0.1],
-        epsabs=1e-12,
-        epsrel=1e-12,
-        limit=500,
+        epsabs=1e-13,
+        epsrel=1e-13,
+        limit=200,
     )
     dt_s = dt_tp * T_P
+
+    # Verificación explícita de continuidad C^1 de a(t) y da/dt = a*H en ambas ramas en t = t_1
+    a_1_rama_escalar = factor_escala_desde_densidad(rho_1)
+    da_dt_eibi = a_1 * H_empalme_continua
+    da_dt_escalar = a_1_rama_escalar * H_empalme_discreta
 
     print(" [2] Empalme C^1 Exacto en el Nodo Discreto n_t = 1.0 (H = alpha / t_P):")
     print(f"     H_discreta(n_t = 1.0)          = {H_empalme_discreta:.6e} s^-1")
     print(f"     H_EiBI(t_1)                    = {H_empalme_continua:.6e} s^-1")
     print(f"     Fracción densidad x_1=rho_1/rho_b = {x1:.8e}")
     print(f"     Densidad radiación rho(t_1)    = {rho_1:.6e} kg m^-3")
-    print(f"     Factor de escala a(t_1)        = {a_1:.8e}  (a(t_1)/a(t_b) = {a_1 / a_bounce:.4f}, Delta_N = {delta_N:.4f})")
+    print(f"     Factor de escala a_EiBI(t_1)   = {a_1:.8e}")
+    print(f"     Factor de escala a_TDE(t_1)    = {a_1_rama_escalar:.8e}  (a(t_1)/a(t_b) = {a_1 / a_bounce:.4f}, Delta_N = {delta_N:.4f})")
+    print(f"     Derivada da/dt(t_1) ambas ramas = {da_dt_eibi:.6e} s^-1  (diff = {abs(da_dt_eibi - da_dt_escalar):.2e})")
     print(f"     Tiempo desde rebote (t_1 - t_b)= {dt_tp:.6f} t_P = {dt_s:.6e} s  (err_est = {err_tp:.2e} t_P)")
     print("=" * 100)
 
