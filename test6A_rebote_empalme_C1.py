@@ -100,8 +100,9 @@ def ejecutar_test6A():
     a_1 = factor_escala_desde_densidad(rho_1)
     delta_N = np.log(a_1 / a_bounce)
 
-    # 3. Integración regularizada en x = sin^2(theta) desde el rebote hasta x1
-    def integrando_theta(theta):
+     # 3. Integración adimensionalizada directamente en unidades de t_P
+    # Evita sub-tolerancia en segundos (10^-42 s) y resuelve la región cercana a theta_1
+    def integrando_theta_tp(theta):
         s = np.sin(theta)
         x = s ** 2
         if x <= x1:
@@ -109,20 +110,28 @@ def ejecutar_test6A():
         h_x = ((x + 3.0) ** 2) * (
             9.0 * (x + 1.0) - np.sqrt(3.0) * (x + 3.0) * np.sqrt((1.0 - x) * (x + 3.0))
         ) / (9.0 * ((x ** 2 + 3.0) ** 2))
-        H_sin = np.sqrt((8.0 * np.pi * G / 3.0) * RHO_B * h_x)
-        return 1.0 / (2.0 * s * H_sin)
+        H_sin_tp = T_P * np.sqrt((8.0 * np.pi * G / 3.0) * RHO_B * h_x)
+        return 1.0 / (2.0 * s * H_sin_tp)
 
     theta_1 = np.arcsin(np.sqrt(x1))
-    dt_s, _ = quad(integrando_theta, theta_1, np.pi / 2.0, epsabs=1e-15, epsrel=1e-12)
-    dt_tp = dt_s / T_P
+    dt_tp, err_tp = quad(
+        integrando_theta_tp,
+        theta_1,
+        np.pi / 2.0,
+        points=[1e-3, 1e-2, 0.1],
+        epsabs=1e-12,
+        epsrel=1e-12,
+        limit=500,
+    )
+    dt_s = dt_tp * T_P
 
     print(" [2] Empalme C^1 Exacto en el Nodo Discreto n_t = 1.0 (H = alpha / t_P):")
     print(f"     H_discreta(n_t = 1.0)          = {H_empalme_discreta:.6e} s^-1")
     print(f"     H_EiBI(t_1)                    = {H_empalme_continua:.6e} s^-1")
-    print(f"     Fracción densidad x_1=rho_1/rho_b = {x1:.6e}")
+    print(f"     Fracción densidad x_1=rho_1/rho_b = {x1:.8e}")
     print(f"     Densidad radiación rho(t_1)    = {rho_1:.6e} kg m^-3")
-    print(f"     Factor de escala a(t_1)        = {a_1:.6e}  (a(t_1)/a(t_b) = {a_1 / a_bounce:.4f}, Delta_N = {delta_N:.4f})")
-    print(f"     Tiempo desde rebote (t_1 - t_b)= {dt_tp:.6f} t_P = {dt_s:.6e} s")
+    print(f"     Factor de escala a(t_1)        = {a_1:.8e}  (a(t_1)/a(t_b) = {a_1 / a_bounce:.4f}, Delta_N = {delta_N:.4f})")
+    print(f"     Tiempo desde rebote (t_1 - t_b)= {dt_tp:.6f} t_P = {dt_s:.6e} s  (err_est = {err_tp:.2e} t_P)")
     print("=" * 100)
 
 if __name__ == "__main__":
