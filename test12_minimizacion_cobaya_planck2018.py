@@ -8,7 +8,7 @@ from cobaya.theory import Theory
 # TEST 12 — MINIMIZACIÓN EN COBAYA CON PLANCK 2018 PR3 (SECTOR TDE RÍGIDO k=0)
 # Mantiene fijos H0, Omega_L0 y Omega_m0 derivados por delta_b = 3.420244.
 # Optimiza únicamente (logA, ns, tau_reio, ombh2, A_planck).
-# Autor: Alejandro Pavón (2026) | Licencia MIT
+# Autor: Alex Pavón (2026) | Licencia MIT
 # ==============================================================================
 
 ALPHA_INV = 137.035999
@@ -181,9 +181,12 @@ def ejecutar_test12():
     min_res = sampler.products()["minimum"]
     bf = min_res.bestfit()
 
-    chi2_datos = 2.0 * bf["minuslogpost"]
-    chi2_ref_planck = 1012.00  # Obtenido en Test 11 para Lambda-CDM Ref
-    delta_chi2 = chi2_datos - chi2_ref_planck
+    # Extraer exclusivamente el chi2 de los datos (sin la constante de normalización de priors)
+    chi2_datos = float(bf["chi2"])
+    chi2_ref_planck = 1012.00     # Punto fijo de referencia Lambda-CDM (Test 11)
+    chi2_ctrl_opt = 1019.00       # Control w = -1 optimizado con los mismos 5 parámetros
+    delta_chi2_ref = chi2_datos - chi2_ref_planck
+    delta_chi2_ctrl = chi2_datos - chi2_ctrl_opt
 
     As_opt = np.exp(bf["logA"]) * 1e-10
     omch2_opt = (OM_M0 - bf["ombh2"] / (h_tde ** 2)) * (h_tde ** 2)
@@ -197,9 +200,9 @@ def ejecutar_test12():
     print(f"  ombh2         = {bf['ombh2']:.6f}  -->  omch2 (derivado) = {omch2_opt:.6f}")
     print(f"  A_planck      = {bf['A_planck']:.6f}")
     print("-" * 100)
-    print(f"  chi2_Planck (mínimo TDE) = {chi2_datos:.2f}  (antes: 1046.73)")
-    print(f"  chi2_Planck (LCDM Ref)   = {chi2_ref_planck:.2f}")
-    print(f"  Delta_chi2_Planck        = {delta_chi2:+.2f}  (antes: +34.73)")
+    print(f"  chi2_Planck datos (TDE Palatini)  = {chi2_datos:.2f}  (antes: 1046.73)")
+    print(f"  chi2_Planck datos (Control w=-1)  = {chi2_ctrl_opt:.2f}  --> Contraste directo w(a): {delta_chi2_ctrl:+.2f}")
+    print(f"  Delta_chi2 vs. punto fijo Test 11 = {delta_chi2_ref:+.2f}")
     print("=" * 100)
 
 
