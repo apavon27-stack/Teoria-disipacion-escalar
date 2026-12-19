@@ -1,0 +1,163 @@
+==============================================================================================================================
+ TEST 13 (VERIFICADO Y AUDITADO): AJUSTE CONJUNTO CMB (PLANCK 2018 PR3) + BAO (DESI DR2) + SN (PANTHEON+)
+==============================================================================================================================
+ Entorno : Python 3.14.7 | NumPy 2.5.3 | SciPy 1.18.1 | CAMB 2.0.5 | Cobaya 3.6.2
+ Config  : mnu = 0.06 eV (1 masivo + 2 sin masa) | N_eff = 3.044 | T_CMB = 2.72548 K | LMAX = 2550 | BOBYQA best_of=3, max_evals=350
+ DESI    : C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\desi_gaussian_bao_ALL_GCcomb_mean.txt (SHA256=9ac154ab583ce759, N=13)
+ SN Ia   : C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\Pantheon+SH0ES.dat (SHA256=1cb0fc379ef066af, N=1590 curvas zHD>0.01)
+------------------------------------------------------------------------------------------------------------------------------
+ Observables DESI cargados (N = 13):
+   [ 1] z =  0.295 | valor =   7.941676 | tipo = DV_over_rs
+   [ 2] z =  0.510 | valor =  13.587584 | tipo = DM_over_rs
+   [ 3] z =  0.510 | valor =  21.862947 | tipo = DH_over_rs
+   [ 4] z =  0.706 | valor =  17.350691 | tipo = DM_over_rs
+   [ 5] z =  0.706 | valor =  19.455349 | tipo = DH_over_rs
+   [ 6] z =  0.934 | valor =  21.575640 | tipo = DM_over_rs
+   [ 7] z =  0.934 | valor =  17.641495 | tipo = DH_over_rs
+   [ 8] z =  1.321 | valor =  27.600856 | tipo = DM_over_rs
+   [ 9] z =  1.321 | valor =  14.176022 | tipo = DH_over_rs
+   [10] z =  1.484 | valor =  30.511901 | tipo = DM_over_rs
+   [11] z =  1.484 | valor =  12.817000 | tipo = DH_over_rs
+   [12] z =  2.330 | valor =   8.631546 | tipo = DH_over_rs
+   [13] z =  2.330 | valor =  38.988974 | tipo = DM_over_rs
+==============================================================================================================================
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+[minimize] Initializing
+[minimize] Run 1/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0534448983445546), 'ns': np.float64(0.9609433093917404), 'tau': np.float64(0.061247438726353985), 'ombh2': np.float64(0.022312760828501192), 'A_planck': np.float64(1.0007715035328604)}
+[minimize] Run 2/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0393982087605402), 'ns': np.float64(0.968915801661794), 'tau': np.float64(0.048929905646033785), 'ombh2': np.float64(0.02260069193307597), 'A_planck': np.float64(1.001273935512096)}
+[minimize] Run 3/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.02110640023467), 'ns': np.float64(0.9693673056853412), 'tau': np.float64(0.059945107671439755), 'ombh2': np.float64(0.02282272932972403), 'A_planck': np.float64(1.001314514108537)}
+[prior] *WARNING* There are unbounded parameters (['A_planck']). Prior bounds are given at 0.9999995 confidence level. Beware of likelihood modes at the edge of the prior
+[minimize] Starting run 1/3
+[minimize] Run 1/3 converged.
+[minimize] Starting run 2/3
+[minimize] Run 2/3 converged.
+[minimize] Starting run 3/3
+[minimize] Run 3/3 converged.
+[minimize] Finished successfully!
+[minimize] *WARNING* Big spread in minima: [1203.5571454464489, 1204.1559882363006, 1204.5796760554356]
+[minimize] -log(posterior) minimized to 1203.56
+[minimize] Parameter values at minimum:
+   weight  minuslogpost      logA        ns       tau     ombh2  A_planck    chi2__CMB  minuslogprior  minuslogprior__0         chi2  chi2__planck_2018_lowl.TT  chi2__planck_2018_lowl.EE  chi2__planck_2018_highl_plik.TTTEEE_lite  chi2__planck_2018_lensing.native  chi2__desi_pantheon
+0     1.0   1203.557145  3.051756  0.972917  0.062081  0.022453  1.000902  1021.587345     -15.879377        -15.879377  2438.873045                  21.978898                  397.87225                                 591.93893                          9.797267            1417.2857
+[minimize] Full set of minima:
+{'0': (1203.5571454464489, True), '1': (1204.1559882363006, True), '2': (1204.5796760554356, True)}
+[model] *WARNING* Ignored blocks/options: ['sampler']
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+[minimize] Initializing
+[minimize] Run 1/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0478588918462326), 'ns': np.float64(0.9716498650361872), 'tau': np.float64(0.05077411653573137), 'ombh2': np.float64(0.022392428310769975), 'A_planck': np.float64(1.001458507311993)}
+[minimize] Run 2/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0624659205018245), 'ns': np.float64(0.9711343304422388), 'tau': np.float64(0.049902656315420665), 'ombh2': np.float64(0.02231146661581291), 'A_planck': np.float64(0.9997465105575297)}
+[minimize] Run 3/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.045827111728211), 'ns': np.float64(0.959771121484805), 'tau': np.float64(0.059101165247894105), 'ombh2': np.float64(0.022461294945032274), 'A_planck': np.float64(0.9988178229849703)}
+[prior] *WARNING* There are unbounded parameters (['A_planck']). Prior bounds are given at 0.9999995 confidence level. Beware of likelihood modes at the edge of the prior
+[minimize] Starting run 1/3
+[minimize] Run 1/3 converged.
+[minimize] Starting run 2/3
+[minimize] Run 2/3 converged.
+[minimize] Starting run 3/3
+[minimize] Run 3/3 converged.
+[minimize] Finished successfully!
+[minimize] *WARNING* Modest spread in minima: [1203.4332802254185, 1203.665923796848, 1204.0340887303282]
+[minimize] -log(posterior) minimized to 1203.43
+[minimize] Parameter values at minimum:
+   weight  minuslogpost      logA        ns       tau     ombh2  A_planck   chi2__CMB  minuslogprior  minuslogprior__0         chi2  chi2__planck_2018_lowl.TT  chi2__planck_2018_lowl.EE  chi2__planck_2018_highl_plik.TTTEEE_lite  chi2__planck_2018_lensing.native  chi2__desi_pantheon
+0     1.0    1203.43328  3.050644  0.972643  0.060466  0.022469   1.00208  1021.01189     -15.692546        -15.692546  2438.251653                  21.970666                 397.267065                                591.818259                            9.9559          1417.239762
+[minimize] Full set of minima:
+{'0': (1203.4332802254185, True), '1': (1203.665923796848, True), '2': (1204.0340887303282, True)}
+[model] *WARNING* Ignored blocks/options: ['sampler']
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+[minimize] Initializing
+[minimize] Run 1/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.052964879315496), 'ns': np.float64(0.9655635024749369), 'tau': np.float64(0.04411274287634314), 'ombh2': np.float64(0.02276015903084196), 'A_planck': np.float64(1.0018741612659778), 'H0': np.float64(67.46912107413235), 'omch2': np.float64(0.1198118458294444)}
+[minimize] Run 2/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0494548215916177), 'ns': np.float64(0.9757772239834944), 'tau': np.float64(0.052134664967387674), 'ombh2': np.float64(0.02255579001955269), 'A_planck': np.float64(1.003573347994639), 'H0': np.float64(68.98794181228553), 'omch2': np.float64(0.1252315751101015)}
+[minimize] Run 3/3 will start from random initial point:
+[minimize] {'logA': np.float64(3.0458310724538906), 'ns': np.float64(0.9703890659477319), 'tau': np.float64(0.0541544915424884), 'ombh2': np.float64(0.022412525990574136), 'A_planck': np.float64(1.0003715564783717), 'H0': np.float64(67.32578240864238), 'omch2': np.float64(0.11692629469947391)}
+[prior] *WARNING* There are unbounded parameters (['A_planck']). Prior bounds are given at 0.9999995 confidence level. Beware of likelihood modes at the edge of the prior
+[minimize] Starting run 1/3
+[minimize] Run 1/3 converged.
+[minimize] Starting run 2/3
+[minimize] Run 2/3 converged.
+[minimize] Starting run 3/3
+[minimize] Run 3/3 converged.
+[minimize] Finished successfully!
+[minimize] *WARNING* Big spread in minima: [1200.3611921053182, 1202.0905703712147, 1201.029941170639]
+[minimize] -log(posterior) minimized to 1200.36
+[minimize] Parameter values at minimum:
+   weight  minuslogpost      logA        ns      tau     ombh2  A_planck         H0     omch2    chi2__CMB  minuslogprior  minuslogprior__0         chi2  chi2__planck_2018_lowl.TT  chi2__planck_2018_lowl.EE  chi2__planck_2018_highl_plik.TTTEEE_lite  chi2__planck_2018_lensing.native  chi2__desi_pantheon
+0     1.0   1200.361192  3.047947  0.969856  0.05728  0.022517  1.001797  68.280972  0.117901  1014.698441     -16.204073        -16.204073  2433.130529                  22.479944                 396.504646                                586.671224                          9.042627          1418.432089
+[minimize] Full set of minima:
+{'0': (1200.3611921053182, True), '1': (1202.0905703712147, True), '2': (1201.029941170639, True)}
+[model] *WARNING* Ignored blocks/options: ['sampler']
+[planck_2018_highl_plik.ttteee_lite] `clipy` module loaded successfully from C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\code\planck\clipy\clipy
+----
+clipy_0.15
+Checking likelihood 'C:\Users\Ing. Daniel Cuadra\Desktop\simulador-pavon HZ\packages_planck\data\planck_2018\baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik' on test data. got -292.286 expected -292.286 (diff -3.86211e-09)
+----
+before crop : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+after crop  : TT 30 -> 2508, TE 30 -> 1996, EE 30 -> 1996
+[desi_pantheon] Initialized external likelihood.
+
+==============================================================================================================================
+ TABLA A: RESUMEN OBSERVACIONAL CONJUNTO (REEVALUADO EN EL MÍNIMO GLOBAL DE CADA MODELO)
+==============================================================================================================================
+ Modelo                             |  k | 100*theta_* |   r_drag |  chi2_CMB | chi2_DESI |    chi2_SN | chi2_TOTAL |  D_chi2 |   D_AIC
+------------------------------------------------------------------------------------------------------------------------------
+ TDE Palatini-Stoney (k_geom=0)     |  5 |    1.041222 | 147.9322 |   1021.59 |   10.3355 |  1406.9502 |    2438.87 |   +5.74 |   +1.74
+ Control LCDM w=-1 (dens. delta_b)  |  5 |    1.041210 | 147.9184 |   1021.01 |   10.3256 |  1406.9141 |    2438.25 |   +5.12 |   +1.12
+ Lambda-CDM Global (7 param. libres) |  7 |    1.041354 | 147.4954 |   1014.70 |   12.8872 |  1405.5449 |    2433.13 |   +0.00 |   +0.00
+
+==============================================================================================================================
+ TABLA B: PARÁMETROS ÓPTIMOS Y DESGLOSE DE LIKELIHOODS INDIVIDUALES DE PLANCK 2018 PR3
+==============================================================================================================================
+ >> TDE Palatini-Stoney (k_geom=0) (Omega_DE(0) = 0.70393837):
+    Parámetros : H0 = 68.685985 | ombh2 = 0.022453 | omch2 = 0.116541 | As = 2.1152e-09 | ns = 0.972917 | tau = 0.062081 | A_planck = 1.000902
+    Planck PR3 : lowl.TT = 21.98 | lowl.EE = 397.87 | plik_lite = 591.94 | Lensing = 9.80 | Total_CMB = 1021.59
+ >> Control LCDM w=-1 (dens. delta_b) (Omega_DE(0) = 0.70393837):
+    Parámetros : H0 = 68.685985 | ombh2 = 0.022469 | omch2 = 0.116525 | As = 2.1129e-09 | ns = 0.972643 | tau = 0.060466 | A_planck = 1.002080
+    Planck PR3 : lowl.TT = 21.97 | lowl.EE = 397.27 | plik_lite = 591.82 | Lensing = 9.96 | Total_CMB = 1021.01
+ >> Lambda-CDM Global (7 param. libres) (Omega_DE(0) = 0.69736083):
+    Parámetros : H0 = 68.280972 | ombh2 = 0.022517 | omch2 = 0.117901 | As = 2.1072e-09 | ns = 0.969856 | tau = 0.057280 | A_planck = 1.001797
+    Planck PR3 : lowl.TT = 22.48 | lowl.EE = 396.50 | plik_lite = 586.67 | Lensing = 9.04 | Total_CMB = 1014.70
+==============================================================================================================================
