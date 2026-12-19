@@ -2159,3 +2159,4 @@ El repositorio incluye los scripts oficiales de verificación estadística contr
 * **`test3_tde_dinamica_desi_dr2.py` (Test 3 — Dinámica Propia $H_{\text{TDE}}(z)$):** Script autocontenido (con el vector de medias y la matriz de covarianza $13 \times 13$ de DESI DR2 embebidos) que integra directamente la ecuación autoconsistente de disipación entrópica:
   $$E_{\text{TDE}}^2(z) = \Omega_{r,0}(1+z)^4 + \Omega_{m,0}(1+z)^3 + \frac{\ln\!\bigl(n_{t,0} - \ln E_{\text{TDE}}(z)/\ln\alpha^{-1}\bigr)}{\ln\alpha^{-1}}$$
   Arroja **$\chi^2_{\text{BAO}} = 16.42$** ($\chi^2/\text{dof} = 1.26$, $k = 0$) bajo el horizonte sonoro invariante $r_d = 145.16\text{ Mpc}$.
+
