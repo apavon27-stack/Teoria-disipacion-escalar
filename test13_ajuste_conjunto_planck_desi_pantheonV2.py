@@ -33,6 +33,7 @@ T_CMB = 2.72548
 N_EFF = 3.044
 MNU_EV = 0.06
 LMAX = 2550
+SEED_FIJA = 202604
 
 def sha256_archivo(ruta):
     h = hashlib.sha256()
@@ -40,11 +41,12 @@ def sha256_archivo(ruta):
         for bloque in iter(lambda: f.read(65536), b""):
             h.update(bloque)
     return h.hexdigest()[:16]
+
 def cargar_desi_dr2_verificado():
     mean_path = os.path.join(BASE_DIR, "desi_gaussian_bao_ALL_GCcomb_mean.txt")
     cov_path = os.path.join(BASE_DIR, "desi_gaussian_bao_ALL_GCcomb_cov.txt")
     if not os.path.exists(mean_path) or not os.path.exists(cov_path):
-        raise FileNotFoundError(f"No se encontraron los archivos exactos de DESI DR2 en {BASE_DIR}")
+        raise FileNotFoundError(f"No se encontraron los archivos exactos de DESI en {BASE_DIR}")
 
     tipos_validos = {"DM_over_rs", "DH_over_rs", "DV_over_rs"}
     z_list, val_list, tipo_list = [], [], []
@@ -66,7 +68,7 @@ def cargar_desi_dr2_verificado():
     cov = np.loadtxt(cov_path)
     n_obs = len(z_list)
     if n_obs != 13 or cov.shape != (n_obs, n_obs):
-        raise ValueError(f"Dimensión inesperada en DESI: N={n_obs}, cov={cov.shape} (se esperaba N=13).")
+        raise ValueError(f"Dimensión inesperada en DESI: N={n_obs}, cov={cov.shape}")
     if not np.allclose(cov, cov.T, rtol=1e-10, atol=1e-12):
         raise ValueError("La matriz de covarianza DESI no es simétrica.")
 
@@ -152,12 +154,15 @@ def evaluar_bao_sn_desde_resultados(res):
 MODO_ACTUAL = "TDE_PALATINI"
 
 def construir_w_eff_tde(ombh2, omch2):
+    # Extrae la evolución exacta de radiación y neutrinos masivos (transición relativista -> no relativista)
     pars_tmp = camb.CAMBparams()
     pars_tmp.set_cosmology(
         H0=H0_TDE, ombh2=ombh2, omch2=omch2, mnu=MNU_EV, omk=0.0,
         tau=0.0544, TCMB=T_CMB, nnu=N_EFF, num_massive_neutrinos=1
     )
+    pars_tmp.DarkEnergy.set_params(w=-1.0)
     bg = camb.get_background(pars_tmp)
+
     omR0 = bg.get_Omega("photon", 0.0) + bg.get_Omega("neutrino", 0.0)
     omNu0 = bg.get_Omega("nu", 0.0)
     omM0 = 1.0 - OMEGA_L0_TDE - omR0 - omNu0
@@ -165,19 +170,28 @@ def construir_w_eff_tde(ombh2, omch2):
     a_grid = np.logspace(-6, 0, 3000)
     z_grid = (1.0 / a_grid) - 1.0
 
-    def E_tde(z):
+    # Densidad física exacta de neutrinos masivos normalizada por rho_crit,0 en cada z
+    H_ref_z = bg.hubble_parameter(z_grid)
+    om_nu_z_norm = bg.get_Omega("nu", z_grid) * ((H_ref_z / H0_TDE) ** 2)
+
+    E_arr = np.zeros_like(z_grid)
+    omL_arr = np.zeros_like(z_grid)
+    for idx, z in enumerate(z_grid):
         if z == 0.0:
-            return 1.0
-        E = np.sqrt(omR0 * (1.0 + z)**4 + (omM0 + omNu0) * (1.0 + z)**3 + OMEGA_L0_TDE)
-        for _ in range(25):
+            E_arr[idx] = 1.0
+            omL_arr[idx] = OMEGA_L0_TDE
+            continue
+        base_no_de = omR0 * ((1.0 + z) ** 4) + omM0 * ((1.0 + z) ** 3) + om_nu_z_norm[idx]
+        E = np.sqrt(base_no_de + OMEGA_L0_TDE)
+        for _ in range(30):
             nt_z = NT0 - np.log(E) / LN_ALPHA_INV
             omL_z = np.log(nt_z + DELTA_B) / LN_ALPHA_INV
-            E = np.sqrt(omR0 * (1.0 + z)**4 + (omM0 + omNu0) * (1.0 + z)**3 + omL_z)
-        return E
+            E = np.sqrt(base_no_de + omL_z)
+        E_arr[idx] = E
+        omL_arr[idx] = np.log(NT0 - np.log(E) / LN_ALPHA_INV + DELTA_B) / LN_ALPHA_INV
 
-    omL_arr = np.array([np.log(NT0 - np.log(E_tde(z)) / LN_ALPHA_INV + DELTA_B) / LN_ALPHA_INV for z in z_grid])
     w_eff_arr = -1.0 - (1.0 / 3.0) * np.gradient(np.log(omL_arr), np.log(a_grid))
-    return a_grid, w_eff_arr
+    return a_grid, w_eff_arr, z_grid, E_arr
 
 def ejecutar_camb_estado(modo, params):
     As = np.exp(params["logA"]) * 1e-10
@@ -186,6 +200,8 @@ def ejecutar_camb_estado(modo, params):
     ombh2 = params["ombh2"]
 
     pars = camb.CAMBparams()
+    err_H_max_1100 = 0.0
+
     if modo == "LCDM_REF":
         H0_val = params["H0"]
         omch2_val = params["omch2"]
@@ -213,7 +229,7 @@ def ejecutar_camb_estado(modo, params):
         if modo == "CTRL_W_MINUS_1":
             pars.DarkEnergy.set_params(w=-1.0)
         else:
-            a_grid, w_eff_arr = construir_w_eff_tde(ombh2, omch2_val)
+            a_grid, w_eff_arr, z_grid, E_arr = construir_w_eff_tde(ombh2, omch2_val)
             de = DarkEnergyPPF()
             de.set_w_a_table(a_grid, w_eff_arr)
             de.cs2 = 1.0
@@ -222,31 +238,20 @@ def ejecutar_camb_estado(modo, params):
     pars.InitPower.set_params(As=As, ns=ns, pivot_scalar=0.05)
     pars.set_for_lmax(LMAX, lens_potential_accuracy=1)
     res = camb.get_results(pars)
+
     if modo != "LCDM_REF":
         assert np.isclose(res.get_Omega("de", 0.0), OMEGA_L0_TDE, rtol=1e-7)
+
     if modo == "TDE_PALATINI":
-         bg_check = camb.get_background(pars)
-         omR0 = bg_check.get_Omega("photon", 0.0) + bg_check.get_Omega("neutrino", 0.0)
-         omNu0 = bg_check.get_Omega("nu", 0.0)
-         omM0 = 1.0 - OMEGA_L0_TDE - omR0 - omNu0
-         z_test = np.array([0.0, 0.3, 0.7, 1.5, 2.33])
-         H_camb_z = np.array([res.hubble_parameter(z) for z in z_test])
-         E_tde_z = []
-         for z in z_test:
-             if z == 0.0:
-                 E_tde_z.append(1.0)
-                 continue
-             E = np.sqrt(omR0 * (1.0 + z)**4 + (omM0 + omNu0) * (1.0 + z)**3 + OMEGA_L0_TDE)
-             for _ in range(25):
-                 nt_z = NT0 - np.log(E) / LN_ALPHA_INV
-                 omL_z = np.log(nt_z + DELTA_B) / LN_ALPHA_INV
-                 E = np.sqrt(omR0 * (1.0 + z)**4 + (omM0 + omNu0) * (1.0 + z)**3 + omL_z)
-             E_tde_z.append(E)
-         H_tde_z = H0_TDE * np.array(E_tde_z)
-         err_rel_H = np.max(np.abs(H_camb_z - H_tde_z) / H_tde_z)
-         assert err_rel_H < 5e-3, f"Discrepancia en H(z) CAMB vs TDE: {err_rel_H}"
-    
-    return pars, res, H0_val, omch2_val
+        z_check = np.array([0.0, 0.3, 0.7, 1.5, 2.33, 10.0, 100.0, 1100.0])
+        H_camb_z = np.array([res.hubble_parameter(z) for z in z_check])
+        E_interp = np.interp(np.log1p(z_check), np.log1p(z_grid[::-1]), E_arr[::-1])
+        H_tde_z = H0_TDE * E_interp
+        err_H_max_1100 = float(np.max(np.abs(H_camb_z - H_tde_z) / H_tde_z))
+        assert err_H_max_1100 < 5e-5, f"Discrepancia H(z) CAMB vs TDE hasta z=1100: {err_H_max_1100}"
+
+    return pars, res, H0_val, omch2_val, err_H_max_1100
+
 class CambJointTheory(Theory):
     def get_can_provide(self):
         return ["Cl", "chi2_ext"]
@@ -255,7 +260,7 @@ class CambJointTheory(Theory):
         return True
 
     def calculate(self, state, want_derived=True, **params):
-        pars, res, _, _ = ejecutar_camb_estado(MODO_ACTUAL, params)
+        pars, res, _, _, _ = ejecutar_camb_estado(MODO_ACTUAL, params)
         cls_raw = res.get_cmb_power_spectra(pars, CMB_unit="muK", raw_cl=True)["total"]
         lens_raw = res.get_lens_potential_cls(lmax=LMAX, CMB_unit="muK", raw_cl=True)
         c_bao, c_sn, _, _ = evaluar_bao_sn_desde_resultados(res)
@@ -292,14 +297,15 @@ def loglike_bao_sn(_self=None):
     return -0.5 * _self.provider.get_chi2_ext()
 
 def construir_info_cobaya(modo):
+    # Prior gaussiano oficial de planck_calib.yaml en Cobaya 3.6.2: A_planck = 1.0 +/- 0.0025
     params_dict = {
         "logA": {"prior": {"min": 2.8, "max": 3.3}, "ref": {"dist": "norm", "loc": 3.045, "scale": 0.015}, "proposal": 0.01},
         "ns": {"prior": {"min": 0.92, "max": 1.00}, "ref": {"dist": "norm", "loc": 0.968, "scale": 0.005}, "proposal": 0.003},
         "tau": {"prior": {"min": 0.02, "max": 0.12}, "ref": {"dist": "norm", "loc": 0.054, "scale": 0.008}, "proposal": 0.005},
         "ombh2": {"prior": {"min": 0.020, "max": 0.025}, "ref": {"dist": "norm", "loc": 0.0223, "scale": 0.0002}, "proposal": 0.00015},
-         "A_planck": {
-            "prior": {"dist": "norm", "loc": 1.0005, "scale": 0.0025},
-            "ref": {"dist": "norm", "loc": 1.0005, "scale": 0.002},
+        "A_planck": {
+            "prior": {"dist": "norm", "loc": 1.0, "scale": 0.0025},
+            "ref": {"dist": "norm", "loc": 1.0, "scale": 0.002},
             "proposal": 0.0015,
         },
     }
@@ -332,8 +338,10 @@ def construir_info_cobaya(modo):
             "minimize": {
                 "method": "bobyqa",
                 "ignore_prior": False,
-                "max_evals": 350,
-                "best_of": 3,
+                "max_evals": 450,
+                "best_of": 5,
+                "override_bobyqa": {"rhoend": 1e-5},
+                "seed": SEED_FIJA,
             }
         },
     }
@@ -357,21 +365,22 @@ def optimizar_y_reevaluar_exacto(modo, nombre):
         bf_params["H0"] = float(bf["H0"])
         bf_params["omch2"] = float(bf["omch2"])
 
-    # Reevaluación directa y aislada en el punto óptimo encontrado
-    _, res_opt, H0_opt, omch2_opt = ejecutar_camb_estado(modo, bf_params)
+    _, res_opt, H0_opt, omch2_opt, err_H_1100 = ejecutar_camb_estado(modo, bf_params)
     c_bao_opt, c_sn_opt, rdrag_opt, th100_opt = evaluar_bao_sn_desde_resultados(res_opt)
     om_de_opt = float(res_opt.get_Omega("de", 0.0))
 
     model_eval = get_model(info)
     ll_opt = model_eval.loglikes(bf_params)[0]
     chi2_dict = {k: -2.0 * float(v) for k, v in zip(model_eval.likelihood.keys(), ll_opt)}
-    chi2_cmb_opt = (
+    chi2_cmb_datos = (
         chi2_dict["planck_2018_lowl.TT"]
         + chi2_dict["planck_2018_lowl.EE"]
         + chi2_dict["planck_2018_highl_plik.TTTEEE_lite"]
         + chi2_dict["planck_2018_lensing.native"]
     )
-    chi2_tot_opt = chi2_cmb_opt + c_bao_opt + c_sn_opt
+    chi2_calib = ((bf_params["A_planck"] - 1.0) / 0.0025) ** 2
+    chi2_datos_tot = chi2_cmb_datos + c_bao_opt + c_sn_opt
+    chi2_eff_tot = chi2_datos_tot + chi2_calib
     assert np.isclose(chi2_dict["desi_pantheon"], c_bao_opt + c_sn_opt, rtol=1e-7)
 
     return {
@@ -381,66 +390,65 @@ def optimizar_y_reevaluar_exacto(modo, nombre):
         "H0": H0_opt,
         "omch2": omch2_opt,
         "om_de": om_de_opt,
+        "err_H_1100": err_H_1100,
         "th100": th100_opt,
         "rdrag": rdrag_opt,
         "lowl_TT": chi2_dict["planck_2018_lowl.TT"],
         "lowl_EE": chi2_dict["planck_2018_lowl.EE"],
         "plik_lite": chi2_dict["planck_2018_highl_plik.TTTEEE_lite"],
         "lensing": chi2_dict["planck_2018_lensing.native"],
-        "chi2_cmb": chi2_cmb_opt,
+        "chi2_cmb": chi2_cmb_datos,
         "chi2_desi": c_bao_opt,
         "chi2_sn": c_sn_opt,
-        "chi2_tot": chi2_tot_opt,
+        "chi2_calib": chi2_calib,
+        "chi2_datos": chi2_datos_tot,
+        "chi2_eff": chi2_eff_tot,
     }
 
 def ejecutar_test13():
-    print("=" * 126)
-    print(" TEST 13 (VERIFICADO Y AUDITADO): AJUSTE CONJUNTO CMB (PLANCK 2018 PR3) + BAO (DESI DR2) + SN (PANTHEON+)")
-    print("=" * 126)
+    print("=" * 134)
+    print(" TEST 13 (FINAL AUDITADO): AJUSTE CONJUNTO PLANCK 2018 PR3 + DESI DR2 + PANTHEON+ (A_planck = 1.0 +/- 0.0025)")
+    print("=" * 134)
     print(f" Entorno : Python {platform.python_version()} | NumPy {np.__version__} | SciPy {scipy.__version__} | CAMB {camb.__version__} | Cobaya {cobaya.__version__}")
-    print(f" Config  : mnu = {MNU_EV} eV (1 masivo + 2 sin masa) | N_eff = {N_EFF} | T_CMB = {T_CMB} K | LMAX = {LMAX} | BOBYQA best_of=3, max_evals=350")
+    print(f" Config  : mnu = {MNU_EV} eV (evolución exacta Omega_nu(z) hasta z=1100) | N_eff = {N_EFF} | BOBYQA best_of=5, max_evals=450, rhoend=1e-5, seed={SEED_FIJA}")
     print(f" DESI    : {META_DESI['mean_path']} (SHA256={META_DESI['sha_mean']}, N={len(Z_DESI)})")
     print(f" SN Ia   : {META_SN['dat_path']} (SHA256={META_SN['sha_dat']}, N={len(Z_HD)} curvas zHD>0.01)")
-    print("-" * 126)
-    print(" Observables DESI cargados (N = 13):")
-    for i, (z, val, tipo) in enumerate(zip(Z_DESI, VAL_DESI, TIPO_DESI), start=1):
-        print(f"   [{i:2d}] z = {z:6.3f} | valor = {val:10.6f} | tipo = {tipo}")
-    print("=" * 126)
+    print("=" * 134)
 
     res_tde = optimizar_y_reevaluar_exacto("TDE_PALATINI", "TDE Palatini-Stoney (k_geom=0)")
     res_ctrl = optimizar_y_reevaluar_exacto("CTRL_W_MINUS_1", "Control LCDM w=-1 (dens. delta_b)")
     res_lcdm = optimizar_y_reevaluar_exacto("LCDM_REF", "Lambda-CDM Global (7 param. libres)")
 
-    print("\n" + "=" * 126)
-    print(" TABLA A: RESUMEN OBSERVACIONAL CONJUNTO (REEVALUADO EN EL MÍNIMO GLOBAL DE CADA MODELO)")
-    print("=" * 126)
-    print(f" {'Modelo':<34} | {'k':>2} | {'100*theta_*':>11} | {'r_drag':>8} | {'chi2_CMB':>9} | {'chi2_DESI':>9} | {'chi2_SN':>10} | {'chi2_TOTAL':>10} | {'D_chi2':>7} | {'D_AIC':>7}")
-    print("-" * 126)
+    print("\n" + "=" * 134)
+    print(" TABLA A: MEJOR PUNTO ENCONTRADO (VEROSIMILITUD EFECTIVA CON CALIBRACIÓN A_planck = 1.0 +/- 0.0025)")
+    print("=" * 134)
+    print(f" {'Modelo':<33} | {'k':>2} | {'100*theta_*':>11} | {'chi2_CMB':>8} | {'chi2_DESI':>9} | {'chi2_SN':>9} | {'chi2_cal':>8} | {'chi2_EFF':>9} | {'D_chi2':>7} | {'D_AIC':>7}")
+    print("-" * 134)
     for r in (res_tde, res_ctrl, res_lcdm):
-        dchi2 = r["chi2_tot"] - res_lcdm["chi2_tot"]
+        dchi2 = r["chi2_eff"] - res_lcdm["chi2_eff"]
         daic = dchi2 + 2.0 * (r["k_libres"] - res_lcdm["k_libres"])
         print(
-            f" {r['nombre']:<34} | {r['k_libres']:2d} | {r['th100']:11.6f} | {r['rdrag']:8.4f} | "
-            f"{r['chi2_cmb']:9.2f} | {r['chi2_desi']:9.4f} | {r['chi2_sn']:10.4f} | "
-            f"{r['chi2_tot']:10.2f} | {dchi2:+7.2f} | {daic:+7.2f}"
+            f" {r['nombre']:<33} | {r['k_libres']:2d} | {r['th100']:11.6f} | "
+            f"{r['chi2_cmb']:8.2f} | {r['chi2_desi']:9.4f} | {r['chi2_sn']:9.4f} | "
+            f"{r['chi2_calib']:8.4f} | {r['chi2_eff']:9.2f} | {dchi2:+7.2f} | {daic:+7.2f}"
         )
 
-    print("\n" + "=" * 126)
-    print(" TABLA B: PARÁMETROS ÓPTIMOS Y DESGLOSE DE LIKELIHOODS INDIVIDUALES DE PLANCK 2018 PR3")
-    print("=" * 126)
+    print("\n" + "=" * 134)
+    print(" TABLA B: PARÁMETROS ÓPTIMOS, VERIFICACIÓN H_CAMB(z) HASTA z=1100 Y DESGLOSE PLANCK 2018 PR3")
+    print("=" * 134)
     for r in (res_tde, res_ctrl, res_lcdm):
         p = r["params"]
         As_val = np.exp(p["logA"]) * 1e-10
-        print(f" >> {r['nombre']} (Omega_DE(0) = {r['om_de']:.8f}):")
+        print(f" >> {r['nombre']} (Omega_DE(0) = {r['om_de']:.8f} | err_rel_H(z<=1100) = {r['err_H_1100']:.2e}):")
         print(
             f"    Parámetros : H0 = {r['H0']:.6f} | ombh2 = {p['ombh2']:.6f} | omch2 = {r['omch2']:.6f} | "
             f"As = {As_val:.4e} | ns = {p['ns']:.6f} | tau = {p['tau']:.6f} | A_planck = {p['A_planck']:.6f}"
         )
         print(
             f"    Planck PR3 : lowl.TT = {r['lowl_TT']:.2f} | lowl.EE = {r['lowl_EE']:.2f} | "
-            f"plik_lite = {r['plik_lite']:.2f} | Lensing = {r['lensing']:.2f} | Total_CMB = {r['chi2_cmb']:.2f}"
+            f"plik_lite = {r['plik_lite']:.2f} | Lensing = {r['lensing']:.2f} | Total_CMB_datos = {r['chi2_cmb']:.2f}"
         )
-    print("=" * 126)
+    print("=" * 134)
 
 if __name__ == "__main__":
     ejecutar_test13()
