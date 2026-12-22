@@ -126,9 +126,9 @@ def evaluar_observables_desde_resultados(res):
     th100 = float(der["thetastar"])
     z_star = float(der["zstar"])
     rs_star = float(der["rstar"])
-   dm_star = 1000.0 * float(der["DAstar"])
-   da_star = dm_star / (1.0 + z_star)
-   assert np.isclose(th100, 100.0 * rs_star / dm_star, rtol=1e-6)
+    dm_star = 1000.0 * float(der["DAstar"])
+    da_star = dm_star / (1.0 + z_star)
+    assert np.isclose(th100, 100.0 * rs_star / dm_star, rtol=1e-6)
 
     pred_desi = np.zeros(len(Z_DESI))
     for i, (z, tipo) in enumerate(zip(Z_DESI, TIPO_DESI)):
@@ -488,6 +488,25 @@ def ejecutar_test13():
             f"plik_lite = {r['plik_lite']:.2f} | Lensing = {r['lensing']:.2f} | Total_CMB_datos = {r['chi2_cmb']:.2f}"
         )
     print("=" * 136)
-
+import json
+    export_v3 = {
+        "n_tabla_opt": 4000,
+        "modelos": {}
+    }
+    for tag, r in [("TDE", res_tde), ("CTRL", res_ctrl), ("LCDM", res_lcdm)]:
+        p = r["params"]
+        export_v3["modelos"][tag] = {
+            "nombre": r["nombre"],
+            "H0": float(r["H0"]),
+            "ombh2": float(p["ombh2"]),
+            "omch2": float(r["omch2"]),
+            "As": float(np.exp(p["logA"]) * 1e-10),
+            "ns": float(p["ns"]),
+            "tau": float(p["tau"]),
+            "A_planck": float(p["A_planck"]),
+        }
+    with open("optimos_test13_V3.json", "w", encoding="utf-8") as f:
+        json.dump(export_v3, f, indent=2)
+    print("\n [OK] Óptimos exactos (float64) guardados en: optimos_test13_V3.json")
 if __name__ == "__main__":
     ejecutar_test13()
